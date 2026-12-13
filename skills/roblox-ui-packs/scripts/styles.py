@@ -8,7 +8,7 @@ import re
 import sys
 import tempfile
 
-from packs import BASE, SLUG, bundled_request, norm, request, resolve, run_cli
+from packs import BASE, CATALOG, SLUG, bundled_request, norm, request, resolve, run_cli
 
 
 # Apply synonyms to both the request and the public catalog.
@@ -107,7 +107,7 @@ img{width:100%;height:clamp(230px,23vw,360px);object-fit:contain;background:#f2f
 h2{font-size:20px;margin:18px 0 5px;letter-spacing:-.03em}b{background:#222;color:white;border-radius:50%;display:inline-block;text-align:center;width:30px;margin-right:5px}
 footer{font-size:14px}</style><header>Intelfy / Roblox UI</header><h1>Choose a style</h1>
 <p>Open any preview for a closer look. Reply in chat with the number you like.</p><main>"""
-            + "".join(cards) + """</main><footer>Original artwork by Intelfy, inspired by the listed games.
+            + "".join(cards) + f"""</main><p><a href="{CATALOG}">Browse the full UI catalog</a></p><footer>Original artwork by Intelfy, inspired by the listed games.
 Independent designs with no sponsorship or endorsement by the games or their creators.</footer></html>""", encoding="utf-8")
         stage.rename(out)
     return choices

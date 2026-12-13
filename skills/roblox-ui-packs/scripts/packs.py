@@ -15,6 +15,7 @@ import urllib.request
 import zipfile
 
 BASE = "https://intelfy.co/ui-packs"
+CATALOG = "https://intelfy.co/ui-library"
 SLUG = r"[a-z0-9-]{1,64}"
 BUNDLE = Path(__file__).resolve().parents[1] / "assets/public-packs.zip"
 
@@ -49,10 +50,10 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def request(path, optional=False):
+def request(path, optional=False, *, timeout=30):
     req = urllib.request.Request(BASE + path, headers={"User-Agent": "Intelfy-UI-Packs/1"})
     try:
-        with urllib.request.build_opener(NoRedirect).open(req, timeout=30) as response:
+        with urllib.request.build_opener(NoRedirect).open(req, timeout=timeout) as response:
             data = response.read(32_000_001)
     except urllib.error.HTTPError as exc:
         if optional and exc.code == 404:
@@ -74,6 +75,9 @@ def norm(s):
 
 
 def resolve(query, *, bundled=False):
+    link = re.fullmatch(re.escape(CATALOG) + r"/game/([1-9]\d{0,15})/?(?:[?#].*)?", query)
+    if link:
+        return int(link.group(1)), None
     if re.fullmatch(r"[1-9]\d{0,15}", query):
         return int(query), None
     q = norm(query)
@@ -87,7 +91,7 @@ def resolve(query, *, bundled=False):
         exact = [g for g in games if norm(re.sub(r"\[[^]]*\]", "", g["name"])) == q]
     if len(exact) != 1:
         choices = [{"name": g["name"], "universeId": g["universeId"]} for g in games[:15]]
-        raise ValueError("No unique exact game. Use a confirmed universe ID. Matches: " +
+        raise ValueError("No unique exact game. Use a confirmed universe ID. Browse " + CATALOG + ". Matches: " +
                          json.dumps(choices, ensure_ascii=False))
     game = exact[0]
     return int(game["universeId"]), game["name"]

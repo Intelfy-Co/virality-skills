@@ -55,10 +55,13 @@ def comparison(name, rows):
     return "".join(svg) + "</svg>"
 
 
-def gallery(game, out):
+def load_styles(game):
     uid, _ = packs.resolve(game.strip(), bundled=True)
     base = f"/packs/{uid}/"
-    index = json.loads(packs.bundled_request(base + "index.json"))
+    data = packs.bundled_request(base + "index.json", optional=True)
+    if data is None:
+        raise ValueError(f"Game unavailable in this installation. Browse {packs.CATALOG}")
+    index = json.loads(data)
     if index["universeId"] != uid:
         raise ValueError("Wrong game index")
     choices, rows = [], []
@@ -83,6 +86,11 @@ def gallery(game, out):
             choices.append(dict(number=number, game=index["game"], universeId=uid,
                                 styleName=style, slug=entry["slug"], version=entry["version"],
                                 sha256=entry["sha256"], bundled=True))
+    return index, choices, rows
+
+
+def gallery(game, out):
+    index, choices, rows = load_styles(game)
     svg = comparison(index["game"], rows)
     out.mkdir(parents=True, exist_ok=False)
     (out / "comparison.svg").write_text(svg, encoding="utf-8")
@@ -91,19 +99,39 @@ def gallery(game, out):
             '<title>Intelfy · Choose an icon style</title><style>body{font:16px/1.5 system-ui;'
             'max-width:960px;margin:4vh auto;padding:0 1rem;color:#25232a}svg{width:100%;height:auto}'
             'footer{font-size:13px;color:#686674;margin-top:2rem}</style>' + svg +
-            '<p>Reply with <b>1</b> for Simple or <b>2</b> for Refined.</p><footer>' +
+            '<p>Reply with <b>1</b> for Simple or <b>2</b> for Refined.</p>'
+            f'<p>Prefer another game? <a href="{packs.CATALOG}">Browse the full UI catalog</a>.</p><footer>' +
             escape(index["disclaimer"]) + '</footer>')
     (out / "index.html").write_text(html, encoding="utf-8")
     return dict(gallery=str((out / "index.html").resolve()), image=str((out / "comparison.svg").resolve()),
-                bundled=True, choices=choices)
+                bundled=True, catalog=packs.CATALOG, choices=choices)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("game", help="Exact game title or universe ID")
+    parser.add_argument("game", nargs="?", help="Game name, catalog link or universe ID")
+    parser.add_argument("--games", type=Path, help="Saved games.json from games.py")
+    parser.add_argument("--pick", type=int, help="Game number in the saved shortlist")
     parser.add_argument("--out", required=True, type=Path)
     args = parser.parse_args()
-    print(json.dumps(gallery(args.game, args.out), ensure_ascii=False))
+    game = args.game
+    if args.games or args.pick is not None:
+        if game or not args.games or not args.pick or args.pick < 1:
+            parser.error("Supply --games FILE --pick NUMBER instead of a game name")
+        choices = json.loads(args.games.read_text(encoding="utf-8"))
+        if args.pick > len(choices) or choices[args.pick - 1]["number"] != args.pick:
+            raise ValueError("No such game in this shortlist")
+        choice = choices[args.pick - 1]
+        uid = choice["universeId"]
+        if type(uid) is not int or uid <= 0:
+            raise ValueError("Game identity changed. Show the user a fresh shortlist.")
+        saved = json.loads(packs.bundled_request(f"/packs/{uid}/index.json"))
+        if saved["game"] != choice["game"]:
+            raise ValueError("Game identity changed. Show the user a fresh shortlist.")
+        game = str(uid)
+    if not game:
+        parser.error("Supply a game name, universe ID or saved selection")
+    print(json.dumps(gallery(game, args.out), ensure_ascii=False))
     return 0
 
 

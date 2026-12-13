@@ -6,7 +6,7 @@ in Claude Code and in any agent that reads Agent Skills (a folder with a `SKILL.
 | skill | what it does |
 |---|---|
 | [`roblox-thumbnails`](skills/roblox-thumbnails/SKILL.md) | Makes thumbnails and icons for a Roblox game. It searches the thumbnails of the most-played games in the game's niche, sums up what they do differently from the less-played ones, asks how you want the images made (a Gemini API key with Nano Banana Pro is recommended), then writes the briefs, generates the images, rejects the bad ones and exports upload-ready files. |
-| [`roblox-ui-packs`](skills/roblox-ui-packs/SKILL.md) | Shows Simple and Refined icons for your chosen game, then builds the UI in Figma. [Browse the public catalog](https://intelfy.co/ui-packs/). |
+| [`roblox-ui-packs`](skills/roblox-ui-packs/SKILL.md) | Shows game UI previews, lets you pick a game and icon style, then builds editable layers in Figma. [Browse the public catalog](https://intelfy.co/ui-library). |
 
 ## Install
 
@@ -33,7 +33,7 @@ cp -R virality-skills/skills/roblox-ui-packs ~/.claude/skills/
 
 ## Remix a game UI
 
-Try asking “Make an equipment shop for my Roblox game.” The agent asks which game to use as a reference, then shows that game’s **Simple** and **Refined** icons side by side. Pick a style and the agent builds the screen with those icons in Figma. If you already know the game and style, include both in your request.
+Try asking “Make an equipment shop for my Roblox game.” The agent shows UI assets from up to three relevant games. Pick a number or [browse the full UI catalog](https://intelfy.co/ui-library) and paste a game link. You’ll see that game’s **Simple** and **Refined** icons side by side. Pick a style and the agent builds the screen with those icons in Figma. If you already know the game and style, include both in your request.
 
 For best results, [connect Figma](https://developers.figma.com/docs/figma-mcp-server/remote-server-installation/) so the agent can build editable layers and check the rendered screen. The skill asks before switching to a local draft if Figma editing is unavailable. You can still browse and download packs without connecting.
 
@@ -41,9 +41,9 @@ The artwork in these packs is our own, created by Intelfy and inspired by the ga
 
 [Browse the UI packs](https://intelfy.co/ui-packs/) or use the public [game index](https://intelfy.co/ui-packs/games.json). No account or key is required.
 Run `python3 scripts/packs.py --list` from the skill directory to list available games.
-To try the picker yourself, run `python3 scripts/icons.py "Build a Bakery" --out ./icons` from the skill directory. Open `icons/index.html`, then run `python3 scripts/packs.py --choices ./icons/choices.json --pick 2 --out ./selected` for Refined or use `--pick 1` for Simple. The [skill guide](skills/roblox-ui-packs/SKILL.md) shows how to add the selected cart to a purchase panel.
+To try the picker, run `python3 scripts/games.py "shop" --out ./games` and open `games/index.html`. For the second game run `python3 scripts/icons.py --games ./games/games.json --pick 2 --out ./icons`. If you already have a game in mind, start with `python3 scripts/icons.py "Build a Bakery" --out ./icons`. Open `icons/index.html`, then run `python3 scripts/packs.py --choices ./icons/choices.json --pick 2 --out ./selected` for Refined or use `--pick 1` for Simple. The [skill guide](skills/roblox-ui-packs/SKILL.md) shows how to add the selected cart to a purchase panel.
 
-**Restricted terminal?** The icon picker and selected artwork work offline across all 99 games. Install the whole skill folder, including `assets/public-packs.zip`. Other lookups automatically switch to the snapshot if the network is blocked. Use `--bundled` on `packs.py` or `styles.py` to skip the network. The separate screen gallery from `styles.py` needs a connected browser to load previews in bundled mode. Editing in Figma requires a Figma connection.
+**Restricted terminal?** Both pickers show installed icons offline across all 99 games. The game picker adds screen previews when online. Install the whole skill folder, including `assets/public-packs.zip`. Other lookups automatically switch to the snapshot if the network is blocked. Use `--bundled` on `games.py`, `packs.py` or `styles.py` to skip the network. The separate screen gallery from `styles.py` needs a connected browser to load previews in bundled mode. Editing in Figma requires a Figma connection.
 
 For a direct pack download and remix, use the commands below. If you already downloaded a pack, extract its ZIP into an empty folder and run only the remix command with that folder.
 The scripts use Python 3.9 or later and the standard library.
