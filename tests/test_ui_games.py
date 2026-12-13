@@ -61,6 +61,8 @@ class GameTests(unittest.TestCase):
         with patch.object(packs, "request", return_value=b"\x89PNG\r\n\x1a\n") as request:
             result = games.gallery("daily rewards", self.root / "games")
         self.assertEqual(request.call_count, 3)
+        self.assertEqual([c.kwargs["context"] for c in request.call_args_list],
+                         [{"type": "daily reward", "offset": 0}, None, None])
         for c, call in zip(result["choices"], request.call_args_list):
             self.assertIn("daily", c["screen"].lower())
             self.assertEqual(call.args[0], f'/previews/{c["sha256"]}.png')

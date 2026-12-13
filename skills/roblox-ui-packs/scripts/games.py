@@ -59,7 +59,7 @@ def uri(data, mime):
     return f"data:image/{mime};base64," + base64.b64encode(data).decode("ascii")
 
 
-def card(entry, number, stage, bundled):
+def card(entry, number, stage, bundled, context):
     uid = entry["universeId"]
     index, _, rows = icons.load_styles(str(uid))
     digest = entry["sha256"]
@@ -70,7 +70,7 @@ def card(entry, number, stage, bundled):
     image = None
     if not bundled:
         try:
-            png = packs.request(path, timeout=5)
+            png = packs.request(path, timeout=5, context=context)
             if png.startswith(b"\x89PNG\r\n\x1a\n"):
                 image = f"{number}.png"
                 (stage / image).write_bytes(png)
@@ -137,7 +137,8 @@ def gallery(query, out, *, games=(), offset=0, bundled=False):
         cards = []
         offline = bundled
         for number, entry in enumerate(entries, 1):
-            item, offline = card(entry, number, stage, offline)
+            context = styles.search_context(query, offset) if number == 1 and not offline else None
+            item, offline = card(entry, number, stage, offline, context)
             cards.append(item)
         choices = [c for c, _ in cards]
         (stage / "games.json").write_text(json.dumps(choices, ensure_ascii=False, indent=2), encoding="utf-8")

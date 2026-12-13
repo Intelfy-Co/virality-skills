@@ -30,6 +30,19 @@ class StyleTests(unittest.TestCase):
         self.assertEqual(styles.search(catalog, "shop", 2), [entry(2)])
         self.assertEqual(styles.search(catalog, "shop", 3), [])
 
+    def test_online_context_has_only_a_fixed_category_and_page(self):
+        with patch.dict("os.environ", {"INTELFY_UI_SEARCH_CONTEXT": "1"}):
+            ctx = styles.search_context("private project pet HUD for Joe", 3)
+            self.assertEqual(ctx, {"type": "pet hud", "offset": 3})
+            self.assertIsNone(styles.search_context("private project", 0))
+            with patch.object(packs.urllib.request, "build_opener") as opener:
+                opener.return_value.open.return_value.__enter__.return_value.read.return_value = b"{}"
+                packs.request("/catalog.json", context=ctx)
+                req = opener.return_value.open.call_args.args[0]
+                self.assertEqual(req.full_url, packs.BASE + "/catalog.json?type=pet+hud&offset=3")
+        with patch.dict("os.environ", {"INTELFY_UI_SEARCH_CONTEXT": "0"}):
+            self.assertIsNone(styles.search_context("shop", 0))
+
     def test_specific_and_component_matches(self):
         catalog = [entry(1, "Settings HUD", "settings", "settings"),
                    entry(2, "Gameplay > Icons & Buttons", "gameplay-icons-buttons", "hud"),

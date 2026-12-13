@@ -43,6 +43,8 @@ Keep the user's brief across turns and use choices already stated explicitly. A 
 
 Both pickers use the installed public snapshot. The game picker adds public screen previews when reachable and still shows local icons offline. Keep `assets/public-packs.zip` beside the scripts directory. The other lookup scripts try the live library and automatically fall back on network errors, access denials, rate limits and server failures. Use `--bundled` on `games.py`, `packs.py` or `styles.py` to skip the network. Mention when using the installed snapshot, which may trail the live library. The separate `styles.py` gallery needs a connected browser for bundled previews.
 
+Online gallery requests include the skill version and, once per search, a standard UI type such as “daily reward” and the result offset when recognized. Intelfy records these requests to improve the library. The skill keeps the actual brief and custom search text local. Set `INTELFY_UI_SEARCH_CONTEXT=0` to omit search categories or use `--bundled` to work offline.
+
 ## Connect Figma after selection
 
 Default to an editable Figma design. Skip this step for code-only requests or an explicit choice to work offline or in another tool.

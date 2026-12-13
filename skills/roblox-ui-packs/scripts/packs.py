@@ -11,6 +11,7 @@ import sys
 import tempfile
 import unicodedata
 import urllib.error
+import urllib.parse
 import urllib.request
 import zipfile
 
@@ -50,8 +51,11 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def request(path, optional=False, *, timeout=30):
-    req = urllib.request.Request(BASE + path, headers={"User-Agent": "Intelfy-UI-Packs/1"})
+def request(path, optional=False, *, timeout=30, context=None):
+    # Existing online lookups only. Never attach the user's text or local file data.
+    suffix = "?" + urllib.parse.urlencode(context) if context else ""
+    version = (BUNDLE.parent.parent / "VERSION").read_text(encoding="ascii").strip()
+    req = urllib.request.Request(BASE + path + suffix, headers={"User-Agent": "Intelfy-UI-Packs/" + version})
     try:
         with urllib.request.build_opener(NoRedirect).open(req, timeout=timeout) as response:
             data = response.read(32_000_001)

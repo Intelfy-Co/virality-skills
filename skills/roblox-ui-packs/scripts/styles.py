@@ -3,6 +3,7 @@
 import argparse
 import html
 import json
+import os
 from pathlib import Path
 import re
 import sys
@@ -26,6 +27,26 @@ ALIASES = {word: group.split()[0] for group in (
 def terms(text):
     text = re.sub(r"\b(battle|game) pass(?:es)?\b", r"\1pass", norm(text))
     return {ALIASES.get(w, w) for w in text.split() if w not in {"a", "an", "the", "ui", "screen", "roblox"}}
+
+
+# Only a fixed UI vocabulary may appear on the existing online request.
+# Omit game names, project names, unknown words and raw search strings.
+SCREEN_TYPES = ("daily reward", "battlepass", "gamepass", "shop", "inventory", "reward",
+                "quest", "setting", "trade", "leaderboard", "customization", "upgrade",
+                "map", "code", "dialogue", "vote", "gift", "team", "result", "crafting",
+                "menu", "pet", "hud", "icon", "button")
+
+
+def search_context(query, offset):
+    if os.getenv("INTELFY_UI_SEARCH_CONTEXT") == "0":
+        return None
+    words = terms(query)
+    kind = next((name for name in SCREEN_TYPES if set(name.split()) <= words), None)
+    if not kind:
+        return None
+    if kind == "pet" and "hud" in words:
+        kind = "pet hud"
+    return {"type": kind, "offset": offset}
 
 
 def search(entries, query, uid=None):
@@ -123,11 +144,12 @@ def main(bundled=False):
     parser.add_argument("--bundled", action="store_true", help="Search locally and link public PNGs for the browser")
     args = parser.parse_args()
     bundled = bundled or args.bundled
-    fetch = bundled_request if bundled else request
     if args.offset < 0:
         parser.error("--offset must be nonnegative")
     uid = resolve(args.game.strip(), bundled=bundled)[0] if args.game else None
-    matches = search(json.loads(fetch("/catalog.json"))["packs"], args.screen, uid)
+    catalog = (bundled_request("/catalog.json") if bundled else
+               request("/catalog.json", context=search_context(args.screen, args.offset)))
+    matches = search(json.loads(catalog)["packs"], args.screen, uid)
     selected = matches[args.offset:args.offset + args.limit]
     result = {"bundled": bundled, "total": len(matches), "choices": []}
     if selected:
