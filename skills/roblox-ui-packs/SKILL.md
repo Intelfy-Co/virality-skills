@@ -19,7 +19,13 @@ Once at the start of a new task, run `python3 scripts/check_update.py` from this
 
 ## Choose the game, then the icons
 
-For a new UI or redesign, keep the user's brief across turns. Follow this order before generating a design. Use choices already stated explicitly. A request to browse or download assets alone needs no Figma connection or design decisions.
+Apply these defaults to every UI design or redesign, even when the user gives a short brief.
+
+**Make it feel like a polished, top-performing Roblox game. Build it with editable layers in Figma.**
+
+Check the design at gameplay size. Keep labels readable and clear of button edges, use consistent spacing and icon sizes, and make the primary action easy to spot. Keep text, icons and button backgrounds separately editable. Honor any requested style or destination, including local Figma.
+
+Keep the user's brief across turns and use choices already stated explicitly. A request to browse or download assets alone needs no Figma connection or design decisions.
 
 1. **Ask for the reference game first.** “Which Roblox game should I model the UI on?” Wait for the answer. If they already named the reference game, use it. If they want suggestions, use `python3 scripts/packs.py --list --bundled` and offer a few relevant names. Resolve an ambiguous title with the user. Never silently switch games.
 2. **Show the two icon styles for that game.** From the skill folder run `python3 scripts/icons.py "Build a Bakery" --out ./icons`, replacing the example with the chosen title or universe ID. Use a fresh directory. Present `comparison.svg` inline or link the self-contained `index.html`. Keep the numbering. **1. Simple** uses flat color and pared-down shapes. **2. Refined** uses more detailed illustrations, color gradients, and raised controls with highlights. Show the actual game-specific artwork. If a client cannot display SVG, render the sheet to PNG locally or share the HTML.

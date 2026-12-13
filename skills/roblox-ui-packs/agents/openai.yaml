@@ -1,4 +1,4 @@
 interface:
   display_name: "Roblox UI Packs"
   short_description: "Remix public, game-inspired UI designs by Intelfy"
-  default_prompt: "Use $roblox-ui-packs to make an equipment shop. Ask me for the reference game, show its two icon styles, then build my choice in Figma."
+  default_prompt: "Use $roblox-ui-packs to design an equipment shop for my Roblox game."
