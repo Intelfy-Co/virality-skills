@@ -129,7 +129,7 @@ def main(bundled=False):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("game", nargs="?", help="Game name or universe ID")
     parser.add_argument("--list", action="store_true", help="List the games with public UI packs")
-    parser.add_argument("--choices", type=Path, help="Saved choices.json from styles.py")
+    parser.add_argument("--choices", type=Path, help="Saved choices.json from icons.py or styles.py")
     parser.add_argument("--pick", type=int, help="Number chosen by the user in that gallery")
     parser.add_argument("--pack", help="Pack slug from the game index")
     parser.add_argument("--version", type=int)

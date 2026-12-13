@@ -25,6 +25,57 @@ def options(items):
     return result
 
 
+def apply_icons(args, meta, parts, active):
+    """Import only explicitly requested vectors from this game's chosen style."""
+    source = getattr(args, "icons_from", None)
+    swaps = options(getattr(args, "icon", []))
+    additions = options(getattr(args, "add_icon", []))
+    if not source and not swaps and not additions:
+        return {}
+    if not source or not (swaps or additions):
+        raise ValueError("Use --icons-from with --icon NODE=KEY or --add-icon KEY=X,Y,SIZE")
+    sheet = json.loads((source / "pack.json").read_bytes())
+    if (sheet["schema"] != 1 or sheet.get("styleName") not in ("Simple", "Refined")
+            or sheet["game"]["universeId"] != meta["game"]["universeId"]):
+        raise ValueError("Choose an icon style from the same game as the layout")
+    imported = {}
+
+    def vector(key):
+        if not re.fullmatch(r"[a-z0-9-]{1,64}", key) or key not in sheet["art"]:
+            raise ValueError(f"Unknown icon {key}")
+        slug = "selected-" + key
+        if slug in meta["art"]:
+            raise ValueError(f"Icon name collision for {key}")
+        imported[slug] = (source / "art" / (key + ".svg")).read_text()
+        return dict(asset=slug, name=sheet["styleName"] + " / " + key, swapped=True)
+
+    for node_key, key in swaps.items():
+        node = active[node_key]
+        if node["type"] != "ART" or node.get("swapped"):
+            raise ValueError(f"Choose an unswapped ART node for {node_key}")
+        preserve_size(args.folder, node)
+        node.update(vector(key))
+    for key, placement in additions.items():
+        if len(parts) != 1 or parts[0]["type"] != "FRAME":
+            raise ValueError("Select a single frame to add icons")
+        x, y, size = map(int, placement.split(","))
+        frame = parts[0]
+        if size <= 0 or min(x, y) < 0 or x + size > frame["width"] or y + size > frame["height"]:
+            raise ValueError("Keep the entire icon inside the frame")
+        node = dict(type="ART", x=x, y=y, width=size, height=size, opacity=1, **vector(key))
+        frame.setdefault("children", []).append(node)
+    return imported
+
+
+def preserve_size(folder, node):
+    if not re.fullmatch(r"[a-z0-9-]{1,64}", node["asset"]):
+        raise ValueError("Invalid artwork name")
+    bounds = ElementTree.parse(folder / "art" / (node["asset"] + ".svg")).getroot()
+    for dim in ("width", "height"):
+        if dim not in node:
+            node[dim] = float(bounds.attrib[dim])
+
+
 def compile_pack(args):
     folder = args.folder
     meta = json.loads((folder / "pack.json").read_text())
@@ -64,12 +115,7 @@ def compile_pack(args):
         if active[key]["type"] != "ART" or asset not in meta["art"]:
             raise ValueError(f"Invalid artwork swap {key}={asset}")
         node = active[key]
-        if not re.fullmatch(r"[a-z0-9-]{1,64}", node["asset"]):
-            raise ValueError("Invalid artwork name")
-        bounds = ElementTree.parse(folder / "art" / (node["asset"] + ".svg")).getroot()
-        for dim in ("width", "height"):
-            if dim not in node:
-                node[dim] = float(bounds.attrib[dim])
+        preserve_size(folder, node)
         node.update(asset=asset, name=asset, swapped=True)
     colors = {}
     for key, value in options(args.color).items():
@@ -80,10 +126,12 @@ def compile_pack(args):
                                                  for h in source + target):
             raise ValueError("Supply one #RRGGBB per original stop, separated by commas")
         colors.update(zip(map(str.lower, source), target))
-    art = {}
+    art = apply_icons(args, meta, parts, active)
     for n in active.values():
         if n["type"] == "ART":
             slug = n["asset"]
+            if slug in art:
+                continue
             if not re.fullmatch(r"[a-z0-9-]{1,64}", slug):
                 raise ValueError("Invalid artwork name")
             art[slug] = (folder / "art" / (slug + ".svg")).read_text()
@@ -139,6 +187,9 @@ if __name__ == "__main__":
     p.add_argument("--local", action="store_true", help="Skip the cloud request size limit and compression for local_figma")
     p.add_argument("--page", help="Target Figma page ID")
     p.add_argument("--name", help="New frame name")
+    p.add_argument("--icons-from", type=Path, help="Selected same-game icon pack")
+    p.add_argument("--icon", action="append", default=[], metavar="NODE=KEY")
+    p.add_argument("--add-icon", action="append", default=[], metavar="KEY=X,Y,SIZE")
     for name in ["part", "text", "place", "art", "color"]:
         p.add_argument("--" + name, action="append", default=[])
     try:

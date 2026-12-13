@@ -37,6 +37,9 @@ def search(entries, query, uid=None):
         wanted = {"hud"}
     latest = {}
     for entry in entries:
+        # The icon picker handles alternate artwork for the same HUD layout.
+        if entry.get("styleName"):
+            continue
         key = entry["universeId"], entry["slug"]
         if uid is not None and key[0] != uid:
             continue
