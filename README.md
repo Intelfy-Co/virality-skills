@@ -44,6 +44,8 @@ The artwork in these packs is our own, created by Intelfy and inspired by the ga
 Run `python3 scripts/packs.py --list` from the skill directory to list available games.
 To try the picker yourself, run `python3 scripts/styles.py shop --out ./styles`, open `styles/index.html`, then fetch your choice with `python3 scripts/packs.py --choices ./styles/choices.json --pick 2 --out ./selected` (replace 2 with your choice).
 
+**Restricted terminal?** The UI skill includes a snapshot of the public designs in `assets/public-packs.zip`. If the terminal cannot connect, the scripts switch to local search and editable pack data. You can also add `--bundled` to either lookup command. Preview images still load in a connected browser, and editing in Figma still requires a Figma connection. Install the whole skill folder to include the snapshot.
+
 For a direct pack download and remix, use the commands below. If you already downloaded a pack, extract its ZIP into an empty folder and run only the remix command with that folder.
 The scripts use Python 3.9 or later and the standard library.
 

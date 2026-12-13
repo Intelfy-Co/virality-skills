@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import io
+import http.client
 import json
 from pathlib import Path
 import re
@@ -15,6 +16,32 @@ import zipfile
 
 BASE = "https://intelfy.co/ui-packs"
 SLUG = r"[a-z0-9-]{1,64}"
+BUNDLE = Path(__file__).resolve().parents[1] / "assets/public-packs.zip"
+
+
+class NetworkUnavailable(Exception):
+    """Request failed before a usable public response arrived."""
+
+
+def bundled_request(path, optional=False):
+    with zipfile.ZipFile(BUNDLE) as z:
+        try:
+            return z.read(path.lstrip("/"))
+        except KeyError as exc:
+            if optional:
+                return None
+            raise ValueError("Not in the bundled public snapshot. Retry with network access.") from exc
+
+
+def run_cli(main):
+    try:
+        try:
+            return main()
+        except NetworkUnavailable as exc:
+            print(f"{exc} Using the bundled public snapshot. Previews need a connected browser.", file=sys.stderr)
+            return main(bundled=True)
+    except (ValueError, OSError, KeyError, TypeError, IndexError, zipfile.BadZipFile) as exc:
+        sys.exit(str(exc))
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -30,9 +57,13 @@ def request(path, optional=False):
     except urllib.error.HTTPError as exc:
         if optional and exc.code == 404:
             return None
-        if exc.code in (401, 403):
-            raise ValueError("The public UI pack endpoint denied access. No credentials are needed.") from exc
+        if exc.code in (401, 403, 429) or 500 <= exc.code < 600:
+            raise NetworkUnavailable(f"HTTP {exc.code} from {req.full_url}. No API key needed.") from exc
         raise
+    except (OSError, http.client.HTTPException) as exc:
+        raise NetworkUnavailable(f"Could not reach {req.full_url} ({exc}).") from exc
+    if data.lstrip().lower().startswith((b"<!doctype html", b"<html")):
+        raise NetworkUnavailable(f"Expected public pack data but received HTML from {req.full_url}.")
     if len(data) > 32_000_000:
         raise ValueError("Response exceeds 32 MB")
     return data
@@ -42,13 +73,14 @@ def norm(s):
     return " ".join(re.findall(r"[^\W_]+", unicodedata.normalize("NFKC", s).casefold()))
 
 
-def resolve(query):
+def resolve(query, *, bundled=False):
     if re.fullmatch(r"[1-9]\d{0,15}", query):
         return int(query), None
     q = norm(query)
     if not q:
         raise ValueError("A game name or universe ID is required")
-    result = json.loads(request("/games.json"))
+    fetch = bundled_request if bundled else request
+    result = json.loads(fetch("/games.json"))
     games = [g for g in result["games"] if all(w in norm(g["name"]).split() for w in q.split())]
     exact = [g for g in games if norm(g["name"]) == q]
     if not exact:
@@ -61,8 +93,10 @@ def resolve(query):
     return int(game["universeId"]), game["name"]
 
 
-def unpack(blob, entry, uid, out):
-    if len(blob) != entry["bytes"] or hashlib.sha256(blob).hexdigest() != entry["sha256"]:
+def unpack(blob, entry, uid, out, *, bundled=False):
+    size = entry["bundledBytes"] if bundled else entry["bytes"]
+    digest = entry["bundledSha256"] if bundled else entry["sha256"]
+    if len(blob) != size or hashlib.sha256(blob).hexdigest() != digest:
         raise ValueError("Archive length or SHA-256 mismatch")
     with zipfile.ZipFile(io.BytesIO(blob)) as z:
         if sum(i.file_size for i in z.infolist()) > 64_000_000:
@@ -71,7 +105,9 @@ def unpack(blob, entry, uid, out):
         if (meta["schema"], meta["game"]["universeId"], meta["slug"], meta["version"]) != (
                 1, uid, entry["slug"], entry["version"]):
             raise ValueError("Pack identity mismatch")
-        allowed = {"pack.json", "preview.png", "layout.json", "tokens.json"}
+        allowed = {"pack.json", "layout.json", "tokens.json"}
+        if not bundled:
+            allowed.add("preview.png")
         for name in meta["art"]:
             if not re.fullmatch(SLUG, name):
                 raise ValueError("Bad asset slug")
@@ -89,7 +125,7 @@ def unpack(blob, entry, uid, out):
             stage.rename(out)
 
 
-def main():
+def main(bundled=False):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("game", nargs="?", help="Game name or universe ID")
     parser.add_argument("--list", action="store_true", help="List the games with public UI packs")
@@ -98,7 +134,9 @@ def main():
     parser.add_argument("--pack", help="Pack slug from the game index")
     parser.add_argument("--version", type=int)
     parser.add_argument("--out", type=Path, help="Fetch and extract into a new directory")
+    parser.add_argument("--bundled", action="store_true", help="Use local public data without network requests")
     args = parser.parse_args()
+    bundled = bundled or args.bundled
     choice = None
     if args.choices is not None or args.pick is not None:
         if (not args.choices or not args.out or args.pick is None or args.pick < 1
@@ -112,16 +150,20 @@ def main():
             raise ValueError("Invalid choice identity")
         args.game = str(choice["universeId"])
         args.pack, args.version = choice["slug"], choice["version"]
+        bundled = bundled or choice.get("bundled") is True
+    fetch = bundled_request if bundled else request
     if args.list:
         if any((args.game, args.pack, args.version is not None, args.out)):
             parser.error("Use --list on its own")
-        print(json.dumps(json.loads(request("/games.json")), indent=2, ensure_ascii=False))
+        print(json.dumps(json.loads(fetch("/games.json")), indent=2, ensure_ascii=False))
         return 0
     if not args.game:
         parser.error("Provide a game or use --list")
-    uid, name = resolve(args.game.strip())
+    uid, name = resolve(args.game.strip(), bundled=bundled)
     base = f"/packs/{uid}/"
-    raw = request(base + "index.json", optional=True)
+    raw = fetch(base + "index.json", optional=True)
+    if raw is None and bundled:
+        raise ValueError("Game absent from the bundled snapshot. Check the live catalog when connected.")
     if raw is None:
         print(json.dumps({"universeId": uid, "game": name, "packs": [], "status": "no_pack"}, ensure_ascii=False))
         return 3
@@ -140,15 +182,13 @@ def main():
     entry = max(options, key=lambda p: p["version"])
     if not re.fullmatch(SLUG, entry["slug"]) or type(entry["version"]) is not int or entry["version"] < 1:
         raise ValueError("Invalid archive path")
-    unpack(request(base + "{slug}/v{version}.zip".format(**entry)), entry, uid, args.out)
+    blob = fetch(base + "{slug}/v{version}.zip".format(**entry))
+    unpack(blob, entry, uid, args.out, bundled=bundled)
     print(json.dumps({"game": index["game"], "universeId": uid, "out": str(args.out.resolve()),
-                      "disclaimer": index["disclaimer"], **entry},
+                      "disclaimer": index["disclaimer"], **entry, "bundled": bundled},
                      ensure_ascii=False))
     return 0
 
 
 if __name__ == "__main__":
-    try:
-        sys.exit(main())
-    except (ValueError, OSError, KeyError, TypeError, IndexError, zipfile.BadZipFile) as exc:
-        sys.exit(str(exc))
+    sys.exit(run_cli(main))

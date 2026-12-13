@@ -8,7 +8,7 @@ import re
 import sys
 import tempfile
 
-from packs import BASE, SLUG, norm, request, resolve
+from packs import BASE, SLUG, bundled_request, norm, request, resolve, run_cli
 
 
 # Apply synonyms to both the request and the public catalog.
@@ -62,7 +62,7 @@ def search(entries, query, uid=None):
     return [entry for _, _, entry in sorted(ranked, key=lambda item: item[:2], reverse=True)]
 
 
-def gallery(entries, out):
+def gallery(entries, out, *, bundled=False):
     if out.exists():
         raise ValueError(f"{out} already exists. Choose a fresh directory.")
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -78,15 +78,19 @@ def gallery(entries, out):
                     or type(entry["universeId"]) is not int or entry["universeId"] <= 0
                     or type(entry["version"]) is not int or entry["version"] < 1):
                 raise ValueError("Invalid public preview or pack identity")
-            image = request("/" + entry["preview"])
-            if not image.startswith(b"\x89PNG\r\n\x1a\n"):
-                raise ValueError("Expected a PNG preview")
-            filename = f"{number}.png"
-            (stage / filename).write_bytes(image)
+            url = BASE + "/" + entry["preview"]
+            filename = None
+            if not bundled:
+                image = request("/" + entry["preview"])
+                if not image.startswith(b"\x89PNG\r\n\x1a\n"):
+                    raise ValueError("Expected a PNG preview")
+                filename = f"{number}.png"
+                (stage / filename).write_bytes(image)
+            src = filename or url
             choice = {k: entry[k] for k in ("game", "screen", "universeId", "slug", "version", "sha256")}
-            choices.append(dict(choice, number=number, image=filename, url=BASE + "/" + entry["preview"]))
+            choices.append(dict(choice, number=number, image=filename, url=url, bundled=bundled))
             screen, game = html.escape(entry["screen"]), html.escape(entry["game"])
-            cards.append(f'<article><a href="{filename}"><img src="{filename}" alt="{screen}"></a>'
+            cards.append(f'<article><a href="{src}"><img src="{src}" referrerpolicy="no-referrer" alt="{screen}"></a>'
                          f'<h2><b>{number}</b> {screen}</h2><p>Inspired by {game}</p></article>')
         (stage / "choices.json").write_text(json.dumps(choices, ensure_ascii=False, indent=2), encoding="utf-8")
         (stage / "index.html").write_text("""<!doctype html><html lang="en"><meta charset="utf-8">
@@ -106,29 +110,29 @@ Independent designs with no sponsorship or endorsement by the games or their cre
     return choices
 
 
-def main():
+def main(bundled=False):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("screen", help="Screen type, e.g. 'daily rewards'")
     parser.add_argument("--game", help="Restrict to an exact game name or universe ID")
     parser.add_argument("--limit", type=int, default=3, choices=range(1, 10))
     parser.add_argument("--offset", type=int, default=0, help="Skip earlier results for more options")
     parser.add_argument("--out", type=Path, required=True, help="New gallery directory")
+    parser.add_argument("--bundled", action="store_true", help="Search locally and link public PNGs for the browser")
     args = parser.parse_args()
+    bundled = bundled or args.bundled
+    fetch = bundled_request if bundled else request
     if args.offset < 0:
         parser.error("--offset must be nonnegative")
-    uid = resolve(args.game.strip())[0] if args.game else None
-    matches = search(json.loads(request("/catalog.json"))["packs"], args.screen, uid)
+    uid = resolve(args.game.strip(), bundled=bundled)[0] if args.game else None
+    matches = search(json.loads(fetch("/catalog.json"))["packs"], args.screen, uid)
     selected = matches[args.offset:args.offset + args.limit]
-    result = {"total": len(matches), "choices": []}
+    result = {"bundled": bundled, "total": len(matches), "choices": []}
     if selected:
-        result["choices"] = gallery(selected, args.out)
+        result["choices"] = gallery(selected, args.out, bundled=bundled)
         result["gallery"] = str(args.out.resolve() / "index.html")
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0 if selected else 3
 
 
 if __name__ == "__main__":
-    try:
-        sys.exit(main())
-    except (ValueError, OSError, KeyError, TypeError) as exc:
-        sys.exit(str(exc))
+    sys.exit(run_cli(main))

@@ -56,7 +56,7 @@ class StyleTests(unittest.TestCase):
                         patch.object(packs, "unpack") as unpack:
                     self.assertEqual(packs.main(), 0)
                     get.assert_called_with("/packs/42/shop/v1.zip")
-                    unpack.assert_called_once_with(b"zip", selected, 42, folder / "pack")
+                    unpack.assert_called_once_with(b"zip", selected, 42, folder / "pack", bundled=False)
                 selected["sha256"] = "0" * 64
                 with patch.object(packs, "request", return_value=json.dumps(index)) as get:
                     self.assertRaisesRegex(ValueError, "changed", packs.main)
