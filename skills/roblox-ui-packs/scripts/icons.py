@@ -19,7 +19,7 @@ def is_control(name, key):
     if (name, key) in {("Horror Stories", "pencil"), ("Half Punch", "scroll")}:
         return False
     return not (key.startswith(("rim", "corner", "trim")) or key.endswith("-tag")
-                or key in {"stud", "border", "stripes", "ticks", "arcs", "hotkey", "keycap", "small-scroll"})
+                or key in {"stud", "border", "stripes", "ticks", "arcs", "hotkey", "keycap", "small-scroll", "hud-gloss"})
 
 
 def comparison(name, rows):
