@@ -6,10 +6,13 @@ from pathlib import Path
 import re
 import urllib.request
 
-from packs import NoRedirect
-
 MANIFEST = "https://raw.githubusercontent.com/Intelfy-Co/virality-skills/main/.claude-plugin/plugin.json"
 LOCAL = Path(__file__).resolve().parents[1] / "VERSION"
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args):
+        return None
 
 
 def version(value):
@@ -24,7 +27,7 @@ def check():
         current = LOCAL.read_text(encoding="ascii").strip()
         installed = version(current)
         result["installed"] = current
-        request = urllib.request.Request(MANIFEST, headers={"User-Agent": "Intelfy-UI-Update",
+        request = urllib.request.Request(MANIFEST, headers={"User-Agent": "Intelfy-Skills-Update",
                                                             "Cache-Control": "no-cache"})
         with urllib.request.build_opener(NoRedirect).open(request, timeout=3) as response:
             data = response.read(16385)
@@ -37,7 +40,7 @@ def check():
         status = "update_available" if version(latest) > installed else "current"
         result.update(status=status, latest=latest)
     except (OSError, http.client.HTTPException, ValueError, RecursionError):
-        pass  # Offline, blocked and malformed responses must never block the design.
+        pass  # Offline, blocked and malformed responses must never block the task.
     return result
 
 

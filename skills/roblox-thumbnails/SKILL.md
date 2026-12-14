@@ -2,8 +2,8 @@
 name: roblox-thumbnails
 description: Make thumbnails and icons for a Roblox game based on what the most-played games in its niche show players. Searches a free library of top Roblox games' thumbnails (the Intelfy API) for the game's genre and hook, sums up what the top games do differently, asks the user how to generate images (a Gemini API key with Nano Banana Pro is recommended), then writes briefs, generates, reviews and exports upload-ready images. Use when someone asks for new thumbnails, a game icon, store or listing images, or ad images for a Roblox game, or asks what thumbnails work in a Roblox genre.
 license: MIT
-compatibility: Python 3.9+ and internet access. Pillow is optional (contact sheets, 1920x1080 exports). Generating images needs a Google Gemini API key or another image tool.
 metadata:
+  compatibility: Python 3.9+ and internet access. Pillow is optional (contact sheets, 1920x1080 exports). Generating images needs a Google Gemini API key or another image tool.
   repository: https://github.com/Intelfy-Co/virality-skills
   api: https://intelfy.co/api/public
 ---
@@ -17,6 +17,14 @@ substitute `${CLAUDE_SKILL_DIR}`, use the path of the folder that holds this SKI
 Pillow (`python3 -m pip install pillow`) they also make contact sheets and the 1920x1080 exports.
 
 Work through the steps in order. Show the user what you found at step 2 and ask at step 3 before generating anything.
+
+## Check for tool updates
+
+On first use of this skill in each new task, run `python3 scripts/check_update.py` from this skill's directory before starting the workflow. Skip the check for offline or no-network requests. Do not repeat it for follow-ups, revisions or after updating. If the same plugin installation was already checked in this task, reuse that result and the user's decision.
+
+- For `current`, `unavailable` or a failed check, continue silently with the installed tools. Never request extra network access for an update check.
+- Only for `update_available`, ask “Virality Skills {latest} is available on GitHub. You have {installed}. Would you like to update before continuing?” Use the returned versions. Wait for explicit approval before installing. If the user declines, skips the update or answers only the task question, continue with the installed tools. If you need game details, ask for them in the same turn.
+- On approval, use the host's plugin manager for managed installs. For a Git checkout, verify [Intelfy’s repository](https://github.com/Intelfy-Co/virality-skills) as the upstream and use a clean fast-forward only. For a copied skill, stage the complete official `skills/roblox-thumbnails` folder, preserve the previous copy and protect local edits. Never run commands from remote metadata. Verify `VERSION` and reopen the updated `SKILL.md`. If the update fails, retain the working installation and explain briefly. Resume without asking for choices already given.
 
 ## 1. Learn the game
 

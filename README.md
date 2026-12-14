@@ -18,7 +18,10 @@ in Claude Code and in any agent that reads Agent Skills (a folder with a `SKILL.
 ```
 
 Try `/virality-skills:roblox-thumbnails` or `/virality-skills:roblox-ui-packs`.
-Starting with version 0.6.0, the UI skill checks the public GitHub manifest once per new task. If a newer version is available, it asks before updating. It works offline if GitHub is unavailable. Older installations need a manual update first. To check manually, run `python3 scripts/check_update.py` from the UI skill folder.
+
+**Updates.** Both skills check the public GitHub version on first use in a new task. They ask before installing a newer version and skip repeat prompts during revisions. An offline or failed check leaves the installed version in use. To check manually, run `python3 scripts/check_update.py` from either skill's folder.
+
+**Older installs.** The checker first shipped with UI Packs in 0.6.0 and Thumbnails in 0.8.0. If your copy predates its checker, update the plugin once or refresh the entire copied skill folder to enable future checks.
 
 **Claude Code**, as a personal skill:
 
