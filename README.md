@@ -1,12 +1,13 @@
 # Virality skills
 
-Agent skills for creating Roblox thumbnails and remixing game UI with [Intelfy](https://intelfy.co). They work
+Agent skills for analyzing Roblox gameplay, creating thumbnails and remixing game UI with [Intelfy](https://intelfy.co). They work
 in Claude Code and in any agent that reads Agent Skills (a folder with a `SKILL.md`).
 
 | skill | what it does |
 |---|---|
 | [`roblox-thumbnails`](skills/roblox-thumbnails/SKILL.md) | Makes thumbnails and icons for a Roblox game. It searches the thumbnails of the most-played games in the game's niche, sums up what they do differently from the less-played ones, asks how you want the images made (a Gemini API key with Nano Banana Pro is recommended), then writes the briefs, generates the images, rejects the bad ones and exports upload-ready files. |
 | [`roblox-ui-packs`](skills/roblox-ui-packs/SKILL.md) | Shows game UI previews, lets you pick a game and icon style, then builds editable layers in Figma. [Browse the public catalog](https://intelfy.co/ui-library). |
+| [`roblox-gameplay`](skills/roblox-gameplay/SKILL.md) | Extract a progression CSV from an MP4, tune a Roblox project and optionally playtest it in Studio or rbx-headless. |
 
 ## Install
 
@@ -17,9 +18,9 @@ in Claude Code and in any agent that reads Agent Skills (a folder with a `SKILL.
 /plugin install virality-skills@virality-skills
 ```
 
-Try `/virality-skills:roblox-thumbnails` or `/virality-skills:roblox-ui-packs`.
+Try `/virality-skills:roblox-gameplay`, `/virality-skills:roblox-thumbnails` or `/virality-skills:roblox-ui-packs`.
 
-**Updates.** Both skills check the public GitHub version on first use in a new task. They ask before installing a newer version and skip repeat prompts during revisions. An offline or failed check leaves the installed version in use. To check manually, run `python3 scripts/check_update.py` from either skill's folder.
+**Updates.** All three skills check the public GitHub version on first use in a new task. They ask before installing a newer version and skip repeat prompts during revisions. An offline or failed check leaves the installed version in use. To check manually, run `python3 scripts/check_update.py` from the skill's folder.
 
 **Older installs.** The checker first shipped with UI Packs in 0.6.0 and Thumbnails in 0.8.0. If your copy predates its checker, update the plugin once or refresh the entire copied skill folder to enable future checks.
 
@@ -28,11 +29,34 @@ Try `/virality-skills:roblox-thumbnails` or `/virality-skills:roblox-ui-packs`.
 ```bash
 git clone https://github.com/Intelfy-Co/virality-skills.git
 mkdir -p ~/.claude/skills
+cp -R virality-skills/skills/roblox-gameplay ~/.claude/skills/
 cp -R virality-skills/skills/roblox-thumbnails ~/.claude/skills/
 cp -R virality-skills/skills/roblox-ui-packs ~/.claude/skills/
 ```
 
 **Other agents:** copy the desired folder from `skills/` to wherever your agent loads skills from.
+
+## Analyze gameplay
+
+Use **`/roblox-gameplay`** with a personal installation. Claude Code adds the plugin namespace for plugin installs, so use `/virality-skills:roblox-gameplay` there. The scripts require Python 3.10 or later and use the standard library.
+
+- `/roblox-gameplay Balance my game.`
+- `/roblox-gameplay Check my Discord access without uploading a video.`
+- `/roblox-gameplay Analyze my MP4 and export the progression CSV.`
+- `/roblox-gameplay Fit my project to this CSV and test three strategies in Roblox Studio.`
+
+Record yourself playing a game whose progression you want to follow. The skill uses the timing of purchases, upgrades, and unlocks in that recording to tune the pacing of your own game. Choose whether to **use the Intelfy API (recommended)** or **analyze locally** with a model on your computer. The skill only looks up saved recordings or curves when you explicitly request them and have access.
+
+For the API, [join NAAG Studio Developers](https://discord.gg/dSPnVfYxam) and [sign in with Discord](https://intelfy.co/game-progression/). Choose either upload path.
+
+- **In chat**, attach the MP4 or provide its path and the Roblox game link. When prompted, open [API access](https://intelfy.co/game-progression/#api), click **Create token** → **Copy**, and paste the Intelfy token into your private skill chat. Anyone with that token can submit videos and read your results until it expires or you revoke it.
+- **On the website**, [upload the MP4](https://intelfy.co/game-progression/#upload) with its Roblox game link and share the resulting CSV with the skill. No token is required in chat.
+
+Each Discord member can submit two videos in any 24 hours across the website and API. Videos count when queued, even if analysis fails.
+
+Intelfy may keep your full video and any uploaded data indefinitely to train and improve our tools. We send sampled frames to a third-party AI service for analysis. Read the [Privacy Policy](https://intelfy.co/privacy) before uploading. Choose local analysis to keep your recording on your device. Member results are in [My recordings](https://intelfy.co/game-progression/#mine).
+
+You can also use a local CSV or approve your own video model and budget. The skill asks before switching providers or running simulations. It uses Studio by default for approved playtests, or rbx-headless on request.
 
 ## Remix a game UI
 

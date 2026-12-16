@@ -1,12 +1,12 @@
 {
   "name": "virality-skills",
   "owner": { "name": "Intelfy", "url": "https://intelfy.co" },
-  "description": "Create Roblox thumbnails with Intelfy's free image search and remix public, game-inspired UI packs by Intelfy.",
+  "description": "Analyze Roblox gameplay, tune progression, create thumbnails and remix editable UI packs with Intelfy.",
   "plugins": [
     {
       "name": "virality-skills",
       "source": "./",
-      "description": "Create Roblox thumbnails with Intelfy's free image search and remix public, game-inspired UI packs by Intelfy."
+      "description": "Analyze Roblox gameplay, tune progression, create thumbnails and remix editable UI packs with Intelfy."
     }
   ]
 }
