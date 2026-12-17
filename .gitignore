@@ -3,3 +3,5 @@ __pycache__/
 .DS_Store
 thumbnail-references/
 generated/
+# The UI packs are not redistributed in this repository.
+skills/roblox-ui-packs/assets/public-packs.zip

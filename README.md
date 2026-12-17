@@ -60,6 +60,8 @@ You can also use a local CSV or approve your own video model and budget. The ski
 
 ## Remix a game UI
 
+**Temporarily unavailable.** The Intelfy UI pack library is offline for now, and the skill no longer includes a copy of the packs. Its scripts print a short notice instead of results.
+
 Try asking “Make an equipment shop for my Roblox game.” The agent shows UI assets from up to three relevant games. Pick a number or [browse the full UI catalog](https://intelfy.co/ui-library) and paste a game link. You’ll see that game’s **Simple** and **Refined** icons side by side. Pick a style and the agent builds the screen with those icons in Figma. If you already know the game and style, include both in your request.
 
 For best results, [connect Figma](https://developers.figma.com/docs/figma-mcp-server/remote-server-installation/) so the agent can build editable layers and check the rendered screen. The skill asks before switching to a local draft if Figma editing is unavailable. You can still browse and download packs without connecting.
@@ -70,9 +72,9 @@ The artwork in these packs is our own, created by Intelfy and inspired by the ga
 Run `python3 scripts/packs.py --list` from the skill directory to list available games.
 To try the picker, run `python3 scripts/games.py "shop" --out ./games` and open `games/index.html`. For the second game run `python3 scripts/icons.py --games ./games/games.json --pick 2 --out ./icons`. If you already have a game in mind, start with `python3 scripts/icons.py "Build a Bakery" --out ./icons`. Open `icons/index.html`, then run `python3 scripts/packs.py --choices ./icons/choices.json --pick 2 --out ./selected` for Refined or use `--pick 1` for Simple. The [skill guide](skills/roblox-ui-packs/SKILL.md) shows how to add the selected cart to a purchase panel.
 
-Online gallery requests include the skill version and, once per search, a standard UI type such as “daily reward” and the result offset when recognized. Intelfy records these requests to improve the library. The skill keeps the actual brief and custom search text local. Set `INTELFY_UI_SEARCH_CONTEXT=0` to omit search categories or use `--bundled` to work offline.
+Online gallery requests include the skill version and, once per search, a standard UI type such as “daily reward” and the result offset when recognized. Intelfy records these requests to improve the library. The skill keeps the actual brief and custom search text local. Set `INTELFY_UI_SEARCH_CONTEXT=0` to omit search categories.
 
-**Restricted terminal?** Both pickers show installed icons offline across all 99 games. The game picker adds screen previews when online. Install the whole skill folder, including `assets/public-packs.zip`. Other lookups automatically switch to the snapshot if the network is blocked. Use `--bundled` on `games.py`, `packs.py` or `styles.py` to skip the network. The separate screen gallery from `styles.py` needs a connected browser to load previews in bundled mode. Editing in Figma requires a Figma connection.
+**Restricted terminal?** The scripts need the live library and print the unavailable notice when it can't be reached. Editing in Figma requires a Figma connection.
 
 For a direct pack download and remix, use the commands below. If you already downloaded a pack, extract its ZIP into an empty folder and run only the remix command with that folder.
 The scripts use Python 3.9 or later and the standard library.

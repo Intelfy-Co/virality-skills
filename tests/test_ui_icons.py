@@ -22,6 +22,7 @@ def select(path, *args):
         packs.main()
 
 
+@unittest.skipUnless(packs.BUNDLE.exists(), "the skill no longer ships the bundled pack snapshot")
 class IconTests(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()

@@ -19,13 +19,22 @@ BASE = "https://intelfy.co/ui-packs"
 CATALOG = "https://intelfy.co/ui-library"
 SLUG = r"[a-z0-9-]{1,64}"
 BUNDLE = Path(__file__).resolve().parents[1] / "assets/public-packs.zip"
+UNAVAILABLE = ("The Intelfy UI pack library is temporarily unavailable, so no packs can be listed or downloaded "
+               "right now. Please check back later.")
 
 
 class NetworkUnavailable(Exception):
     """Request failed before a usable public response arrived."""
 
 
+class LibraryUnavailable(ValueError):
+    """The UI pack library is offline and this skill has no local copy of the packs."""
+
+
 def bundled_request(path, optional=False):
+    # The skill no longer ships a copy of the packs; an old install may still have one.
+    if not BUNDLE.exists():
+        raise LibraryUnavailable(UNAVAILABLE)
     with zipfile.ZipFile(BUNDLE) as z:
         try:
             return z.read(path.lstrip("/"))
@@ -40,6 +49,8 @@ def run_cli(main):
         try:
             return main()
         except NetworkUnavailable as exc:
+            if not BUNDLE.exists():
+                raise LibraryUnavailable(UNAVAILABLE) from exc
             print(f"{exc} Using the bundled public snapshot. Previews need a connected browser.", file=sys.stderr)
             return main(bundled=True)
     except (ValueError, OSError, KeyError, TypeError, IndexError, zipfile.BadZipFile) as exc:

@@ -15,6 +15,7 @@ import icons
 import packs
 
 
+@unittest.skipUnless(packs.BUNDLE.exists(), "the skill no longer ships the bundled pack snapshot")
 class GameTests(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()

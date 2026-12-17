@@ -1,6 +1,6 @@
 {
   "name": "virality-skills",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "description": "Analyze Roblox gameplay, tune progression, create thumbnails and remix editable UI packs with Intelfy.",
   "author": { "name": "Intelfy", "url": "https://intelfy.co" },
   "homepage": "https://github.com/Intelfy-Co/virality-skills",

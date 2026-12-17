@@ -21,6 +21,7 @@ def invoke(module, *args):
     return status, json.loads(out.getvalue()), err.getvalue()
 
 
+@unittest.skipUnless(packs.BUNDLE.exists(), "the skill no longer ships the bundled pack snapshot")
 class BundleTests(unittest.TestCase):
     def test_denied_terminal_keeps_choice_local(self):
         with tempfile.TemporaryDirectory() as tmp, patch("urllib.request.build_opener") as opener:
