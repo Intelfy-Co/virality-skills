@@ -33,6 +33,22 @@ class ClientTest(unittest.TestCase):
                 self.assertIn(b'"groupId": "123456"',create.args[1])
                 self.assertIn(self.png,create.args[1])
                 self.assertEqual(poll.args[0],'operations/test-id')
+    def test_native_model_and_remake(self):
+        for i,model in [(7151,'WildlightFX'),(4757,'ReliefFX')]:
+            with self.subTest(i=i):
+                self.assertEqual(vfx.number(str(i)),i)
+                data=b'local model test'
+                entry={'url':f'/api/vfx/v1/effects/{i}/files/model','filename':model+'.rbxm','sha256':hashlib.sha256(data).hexdigest()}
+                assets={'model':entry}
+                if i==4757:assets['flipbook']={}
+                with patch.object(vfx,'detail',return_value={'id':i,'assets':assets}),patch.object(vfx,'request',return_value=data):
+                    _,files=vfx.fetch(i,self.out/str(i),['model'])
+                    self.assertEqual(files['model'].read_bytes(),data)
+                    if i==7151:
+                        with self.assertRaisesRegex(ValueError,'Native 3D'):vfx.fetch(i,self.out,['flipbook'])
+                    entry['filename']='unexpected.luau'
+                    with self.assertRaisesRegex(ValueError,'Unexpected'):vfx.fetch(i,self.out,['model'])
+
     def test_wrong_id(self):
         with self.assertRaises(ValueError):vfx.install(4709,self.out,self.out,'4709')
 

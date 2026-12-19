@@ -1,6 +1,6 @@
 ---
 name: intelfy-vfx
-description: Search and retrieve the Intelfy VFX library, preview effects, and integrate verified particle flipbooks into Roblox games with Studio or Rojo. Use for existing effects such as combat hits, atmospheric loops, explosions, and trails. For authoring original renders use a creation workflow instead.
+description: Search and retrieve the Intelfy VFX library, preview effects, and integrate verified native 3D effects and particle flipbooks into Roblox games with Studio or Rojo. Use for existing effects such as combat hits, atmospheric loops, explosions, and trails. For authoring original renders use a creation workflow instead.
 ---
 
 # Intelfy VFX
@@ -29,7 +29,25 @@ Identify the gameplay event, style, duration and attachment point. Inspect the t
 
 Search accepts --pack, --family, --hue and boolean --actor, --loop or --continuous. The actor is a preview character. Choose continuous for persistent emitters. Review the usage text and show the clean preview or poster when offering choices. Confirm that the motion matches the event. For file kinds, routing and API errors see [API](references/api.md).
 
-## Retrieve and bind
+## Native 3D effects
+
+For an effect that players can walk around, search with `--format native3d`. Choose `--format remake` for effects that also have flipbooks. Read `info` first. A dual-format entry has `native3d` and `assets.preview3d`. A native-only entry uses `roblox.type=native3d` and `assets.preview`.
+
+    python3 scripts/vfx.py search "ice kick" --format native3d
+    python3 scripts/vfx.py fetch 4757 --out "$HOME/.cache/intelfy/4757" --asset model preview3d
+    python3 scripts/vfx.py fetch 7151 --out "$HOME/.cache/intelfy/7151" --asset model preview
+
+Insert the verified .rbxm once in ReplicatedStorage with Studio or map it in the existing Rojo project. Check for an existing module first. Use the returned module and preset. Native effects need no Image ID. Keep gameplay validation on the server and trigger visuals on the client at the correct animation marker.
+
+    local storage = game:GetService("ReplicatedStorage")
+    local kick = require(storage:WaitForChild("ReliefFX"))
+    kick.play(4757, footAttachment, {follow = true, lite = true})
+    local blast = require(storage:WaitForChild("WildlightFX"))
+    blast.play("V0001", impactPosition)
+
+Use the numeric ReliefFX ID with a game Attachment for a following attack or an origin for a stationary effect. Use the WildlightFX string preset with the world position. Verify the correct model loads and test placement, timing, cleanup and performance. The flipbook installer below only applies to sheets.
+
+## Flipbooks
 
 Use a separate cache directory for each effect. If a checksum changes after a library revision, fetch into a fresh directory and verify the new file before updating the project. Reuse the same directory for fetch and install. This example uses 4709. Replace it with the chosen number.
 

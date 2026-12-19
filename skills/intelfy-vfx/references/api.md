@@ -1,6 +1,6 @@
 # Read-only API
 
-Use https://intelfy.co/api/vfx/v1 without a login or key. Each public IP has 10 requests per rolling 60 seconds across all routes, including file downloads. Read X-RateLimit-Remaining and on HTTP 429 wait for Retry-After in seconds. A search, detail and three downloads use five requests. The client rejects redirects and checks file digests. IDs 1–5000 are available.
+Use https://intelfy.co/api/vfx/v1 without a login or key. Each public IP has 10 requests per rolling 60 seconds across all routes, including file downloads. Read X-RateLimit-Remaining and on HTTP 429 wait for Retry-After in seconds. A search, detail and three downloads use five requests. The client rejects redirects and checks file digests. IDs 1–5000 include flipbooks. IDs 7051–8150 are native 3D. Use --format native3d, remake or flipbook to filter searches.
 
 - GET /search?q=glowing%20ice%20punch&limit=5 returns total, offset and results containing the ID, name, gameplay usage and detail URL. Use similar=4709 instead of q to request neighbors. Use limit 1–50 and offset to paginate. The search handles IDs, synonyms and semantic matches.
 - GET /facets lists families, packs, colors and effect count.
@@ -20,4 +20,4 @@ A search followed by `fetch --asset flipbook clean luau` takes five requests wit
 
 Search returns `total`, `offset` and `results`. Use the result's `usage`, `actor`, `loop`, `continuous`, `pack`, `family` and `hue` to choose a match. The `q` and `similar` parameters are mutually exclusive. Use `--actor true` for character previews and `--continuous true` for a sustained emitter.
 
-Detail includes `seconds` and `roblox` settings for the 8×8 sheet. Use `fps`, `size` and `lockedToPart` to check timing, scale and movement. Each entry in `assets` or `runtime` has a relative `url`, `sha256` and `filename`. Validate the expected Intelfy path, file type and digest before installing. The separate Roblox uploader uses the creator's Open Cloud credential only for authorized Roblox requests.
+Flipbook detail includes `seconds` and `roblox` settings for the 8×8 sheet. Use `fps`, `size` and `lockedToPart` to check timing, scale and movement. For native geometry use `--asset model` with `preview3d` or `poster3d` on remakes, and `preview` or `poster` on native-only IDs. Each entry in `assets` or `runtime` has a relative `url`, `sha256` and `filename`. Validate the expected Intelfy path, file type and digest before installing. The separate Roblox uploader uses the creator's Open Cloud credential only for authorized Roblox requests.

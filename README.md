@@ -8,7 +8,7 @@ in Claude Code and in any agent that reads Agent Skills (a folder with a `SKILL.
 | [`roblox-thumbnails`](skills/roblox-thumbnails/SKILL.md) | Makes thumbnails and icons for a Roblox game. It searches the thumbnails of the most-played games in the game's niche, sums up what they do differently from the less-played ones, asks how you want the images made (a Gemini API key with Nano Banana Pro is recommended), then writes the briefs, generates the images, rejects the bad ones and exports upload-ready files. |
 | [`roblox-ui-packs`](skills/roblox-ui-packs/SKILL.md) | Shows game UI previews, lets you pick a game and icon style, then builds editable layers in Figma. [Browse the public catalog](https://intelfy.co/ui-library). |
 | [`roblox-gameplay`](skills/roblox-gameplay/SKILL.md) | Extract a progression CSV from an MP4, tune a Roblox project and optionally playtest it in Studio or rbx-headless. |
-| [`intelfy-vfx`](skills/intelfy-vfx/SKILL.md) | Search 5,000 effects, preview the motion, verify downloads and wire a flipbook into Roblox Studio or a Rojo project. |
+| [`intelfy-vfx`](skills/intelfy-vfx/SKILL.md) | Search [6,100 effects](https://intelfy.co/vfx/), preview motion, verify downloads and integrate a native model or flipbook into Roblox Studio or a Rojo project. |
 
 ## Install
 
@@ -51,7 +51,7 @@ python3 scripts/vfx.py fetch 4709 --asset flipbook clean luau --out "$HOME/.cach
 
 The [VFX API](skills/intelfy-vfx/references/api.md) requires no account or API key. Each IP has 10 requests per rolling minute across all endpoints. Searches send the effect description and filters to Intelfy. Use generic descriptions and leave private project details out. Requests identify the skill version. To omit optional category reporting set `INTELFY_VFX_SEARCH_CONTEXT=0`.
 
-Use the verified PNG with an existing Roblox Image ID or import it under the experience owner. Follow the [Studio and Rojo instructions](skills/intelfy-vfx/references/roblox.md) to install the Luau modules and trigger the effect. Downloading an effect never publishes a Roblox asset.
+For native 3D, search with `--format native3d` and fetch `--asset model`. Insert the verified model in ReplicatedStorage and use the returned preset. For flipbooks, use the verified PNG with an existing Roblox Image ID or import it under the experience owner. Follow the [Studio and Rojo instructions](skills/intelfy-vfx/references/roblox.md) to install the Luau modules and trigger the effect. Downloading an effect never publishes a Roblox asset.
 
 ## Analyze gameplay
 

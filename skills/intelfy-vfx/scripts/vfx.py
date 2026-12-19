@@ -5,7 +5,7 @@ from pathlib import Path
 
 BASE = 'https://intelfy.co'
 PREFIX = '/api/vfx/v1'
-ASSETS = ('flipbook','poster','preview','clean','master','blender','luau','rbxmx')
+ASSETS = ('flipbook','poster','preview','clean','master','blender','luau','rbxmx','model','preview3d','poster3d','clean3d')
 
 VERSION = Path(__file__).resolve().parents[1] / "VERSION"
 # Keep optional usage context separate from the query that ranks effects.
@@ -70,6 +70,11 @@ def sha(data):
 
 def fetch(i,out,kinds):
     row=detail(i)
+    native_only='flipbook' not in row['assets'] and 'model' in row['assets']
+    if kinds is None:
+        kinds=['model','poster'] if native_only else ['flipbook','poster','luau']
+    if native_only and any(k in ('luau','rbxmx','flipbook') for k in kinds):
+        raise ValueError('Native 3D effect. Fetch --asset model and insert the module into ReplicatedStorage.')
     selected=[]
     for kind in dict.fromkeys(kinds):
         runtime=kind in ('luau','rbxmx')
@@ -82,9 +87,11 @@ def fetch(i,out,kinds):
             entry=row['assets'][kind]
             url=f'{PREFIX}/effects/{i}/files/{kind}'
         name=entry['filename']
-        if entry['url']!=url or not re.fullmatch(r'[a-zA-Z0-9_-]+\.(?:png|mp4|blend|luau|rbxmx|jpg)',name):
+        if entry['url']!=url or not re.fullmatch(r'[a-zA-Z0-9_-]+\.(?:png|mp4|blend|luau|rbxmx|rbxm|jpg)',name):
             raise ValueError('Unexpected file description')
-        path=out/('clean' if kind=='clean' else '')/name
+        if kind=='model' and name not in ('ReliefFX.rbxm','WildlightFX.rbxm'):
+            raise ValueError('Unexpected model filename')
+        path=out/(kind if kind in ('clean','clean3d') else '')/name
         selected.append((kind,path,entry))
     files={}
     for kind,path,entry in selected:
@@ -100,7 +107,7 @@ def fetch(i,out,kinds):
 
 def install(i,out,dest,image):
     image=image.removeprefix('rbxassetid://')
-    if not re.fullmatch('[1-9][0-9]{0,19}',image) or int(image)<=5000:
+    if not re.fullmatch('[1-9][0-9]{0,19}',image) or int(image)<=8150:
         raise ValueError('Use a Roblox image ID, not a catalog number')
     row,files=fetch(i,out,['flipbook','luau'])
     runtime=files['luau'].read_bytes()
@@ -127,8 +134,8 @@ end
     return {'module':str(module),'runtime':str(dest/'FieldFX.luau'),'image':image,'continuous':row['continuous']}
 
 def number(raw):
-    if not re.fullmatch('[1-9][0-9]{0,3}',raw) or int(raw)>5000:
-        raise argparse.ArgumentTypeError('Choose effect 1–5000')
+    if not re.fullmatch('[1-9][0-9]{0,3}',raw) or not (1<=int(raw)<=5000 or 7051<=int(raw)<=8150):
+        raise argparse.ArgumentTypeError('Choose effect 1–5000 or 7051–8150')
     return int(raw)
 
 def main():
@@ -136,6 +143,7 @@ def main():
     sub.add_parser('facets')
     s=sub.add_parser('search')
     s.add_argument('q',nargs='?',default='')
+    s.add_argument('--format',choices=['native3d','flipbook','remake'])
     s.add_argument('--similar',type=number)
     for k in ('family','pack','hue'):s.add_argument('--'+k)
     for k in ('actor','loop','continuous'):s.add_argument('--'+k,choices=['true','false'])
@@ -144,7 +152,7 @@ def main():
     for action in ('info','fetch','install'):
         a=sub.add_parser(action);a.add_argument('id',type=number)
         if action!='info':a.add_argument('--out',required=True,type=Path,help='Private cache for this one effect')
-        if action=='fetch':a.add_argument('--asset',nargs='+',choices=ASSETS,default=['flipbook','poster','luau'])
+        if action=='fetch':a.add_argument('--asset',nargs='+',choices=ASSETS)
         if action=='install':
             a.add_argument('--image-id',required=True)
             a.add_argument('--dest',type=Path,required=True,help='Mapped Roblox module directory')
@@ -157,6 +165,9 @@ def main():
     elif a.action=='fetch':
         row,files=fetch(a.id,a.out,a.asset)
         result={'id':a.id,'usage':row['usage'],'files':{k:str(v) for k,v in files.items()}}
+        if 'model' in files:
+            binding=row.get('native3d') or row['roblox']
+            result.update(module=binding['module'],preset=binding['preset'])
     else:result=install(a.id,a.out,a.dest,a.image_id)
     print(json.dumps(result,indent=2))
 
