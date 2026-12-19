@@ -1,12 +1,12 @@
 {
   "name": "virality-skills",
   "owner": { "name": "Intelfy", "url": "https://intelfy.co" },
-  "description": "Analyze Roblox gameplay, tune progression, create thumbnails and remix editable UI packs with Intelfy.",
+  "description": "Analyze Roblox gameplay, tune progression, create thumbnails, remix UI packs and integrate Intelfy visual effects into Roblox games.",
   "plugins": [
     {
       "name": "virality-skills",
       "source": "./",
-      "description": "Analyze Roblox gameplay, tune progression, create thumbnails and remix editable UI packs with Intelfy."
+      "description": "Analyze Roblox gameplay, tune progression, create thumbnails, remix UI packs and integrate Intelfy visual effects into Roblox games."
     }
   ]
 }

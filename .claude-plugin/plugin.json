@@ -1,10 +1,10 @@
 {
   "name": "virality-skills",
-  "version": "0.9.1",
-  "description": "Analyze Roblox gameplay, tune progression, create thumbnails and remix editable UI packs with Intelfy.",
+  "version": "0.10.0",
+  "description": "Analyze Roblox gameplay, tune progression, create thumbnails, remix UI packs and integrate Intelfy visual effects into Roblox games.",
   "author": { "name": "Intelfy", "url": "https://intelfy.co" },
   "homepage": "https://github.com/Intelfy-Co/virality-skills",
   "repository": "https://github.com/Intelfy-Co/virality-skills",
   "license": "MIT",
-  "keywords": ["roblox", "gameplay", "progression", "figma", "ui-packs", "thumbnails", "icons", "game-marketing", "nano-banana", "gemini"]
+  "keywords": ["roblox", "gameplay", "progression", "vfx", "flipbooks", "roblox-studio", "figma", "ui-packs", "thumbnails", "icons", "game-marketing", "nano-banana", "gemini"]
 }

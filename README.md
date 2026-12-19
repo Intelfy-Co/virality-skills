@@ -1,6 +1,6 @@
 # Virality skills
 
-Agent skills for analyzing Roblox gameplay, creating thumbnails and remixing game UI with [Intelfy](https://intelfy.co). They work
+Agent skills for analyzing Roblox gameplay, creating thumbnails, remixing game UI and adding visual effects with [Intelfy](https://intelfy.co). They work
 in Claude Code and in any agent that reads Agent Skills (a folder with a `SKILL.md`).
 
 | skill | what it does |
@@ -8,6 +8,7 @@ in Claude Code and in any agent that reads Agent Skills (a folder with a `SKILL.
 | [`roblox-thumbnails`](skills/roblox-thumbnails/SKILL.md) | Makes thumbnails and icons for a Roblox game. It searches the thumbnails of the most-played games in the game's niche, sums up what they do differently from the less-played ones, asks how you want the images made (a Gemini API key with Nano Banana Pro is recommended), then writes the briefs, generates the images, rejects the bad ones and exports upload-ready files. |
 | [`roblox-ui-packs`](skills/roblox-ui-packs/SKILL.md) | Shows game UI previews, lets you pick a game and icon style, then builds editable layers in Figma. [Browse the public catalog](https://intelfy.co/ui-library). |
 | [`roblox-gameplay`](skills/roblox-gameplay/SKILL.md) | Extract a progression CSV from an MP4, tune a Roblox project and optionally playtest it in Studio or rbx-headless. |
+| [`intelfy-vfx`](skills/intelfy-vfx/SKILL.md) | Search 5,000 effects, preview the motion, verify downloads and wire a flipbook into Roblox Studio or a Rojo project. |
 
 ## Install
 
@@ -18,9 +19,9 @@ in Claude Code and in any agent that reads Agent Skills (a folder with a `SKILL.
 /plugin install virality-skills@virality-skills
 ```
 
-Try `/virality-skills:roblox-gameplay`, `/virality-skills:roblox-thumbnails` or `/virality-skills:roblox-ui-packs`.
+Try `/virality-skills:roblox-gameplay`, `/virality-skills:roblox-thumbnails`, `/virality-skills:intelfy-vfx` or `/virality-skills:roblox-ui-packs`.
 
-**Updates.** All three skills check the public GitHub version on first use in a new task. They ask before installing a newer version and skip repeat prompts during revisions. An offline or failed check leaves the installed version in use. To check manually, run `python3 scripts/check_update.py` from the skill's folder.
+**Updates.** All four skills check the public GitHub version on first use in a new task. They ask before installing a newer version and skip repeat prompts during revisions. An offline or failed check leaves the installed version in use. To check manually, run `python3 scripts/check_update.py` from the skill's folder.
 
 **Older installs.** The checker first shipped with UI Packs in 0.6.0 and Thumbnails in 0.8.0. If your copy predates its checker, update the plugin once or refresh the entire copied skill folder to enable future checks.
 
@@ -30,11 +31,27 @@ Try `/virality-skills:roblox-gameplay`, `/virality-skills:roblox-thumbnails` or 
 git clone https://github.com/Intelfy-Co/virality-skills.git
 mkdir -p ~/.claude/skills
 cp -R virality-skills/skills/roblox-gameplay ~/.claude/skills/
+cp -R virality-skills/skills/intelfy-vfx ~/.claude/skills/
 cp -R virality-skills/skills/roblox-thumbnails ~/.claude/skills/
 cp -R virality-skills/skills/roblox-ui-packs ~/.claude/skills/
 ```
 
 **Other agents:** copy the desired folder from `skills/` to wherever your agent loads skills from.
+
+## Add effects to a Roblox game
+
+Try `/virality-skills:intelfy-vfx Find a frost punch, show the clean preview and wire it to my punch animation marker.` For a personal installation use `/intelfy-vfx` or `$intelfy-vfx`. The scripts need Python 3.10+ and use the standard library.
+
+From `skills/intelfy-vfx`, search by gameplay intent, choose an effect and download its files to a private cache.
+
+```bash
+python3 scripts/vfx.py search "glowing ice punch" --limit 3
+python3 scripts/vfx.py fetch 4709 --asset flipbook clean luau --out "$HOME/.cache/intelfy/4709"
+```
+
+The [VFX API](skills/intelfy-vfx/references/api.md) requires no account or API key. Each IP has 10 requests per rolling minute across all endpoints. Searches send the effect description and filters to Intelfy. Use generic descriptions and leave private project details out. Requests identify the skill version. To omit optional category reporting set `INTELFY_VFX_SEARCH_CONTEXT=0`.
+
+Use the verified PNG with an existing Roblox Image ID or import it under the experience owner. Follow the [Studio and Rojo instructions](skills/intelfy-vfx/references/roblox.md) to install the Luau modules and trigger the effect. Downloading an effect never publishes a Roblox asset.
 
 ## Analyze gameplay
 

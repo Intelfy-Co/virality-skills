@@ -1,5 +1,16 @@
 # Intelfy public API
 
+## VFX library
+
+The [VFX client](skills/intelfy-vfx/SKILL.md) uses `https://intelfy.co/api/vfx/v1`. No sign-in or key is required. Searches, metadata and downloads share **10 requests per IP per rolling minute**. Respect `Retry-After` on HTTP 429. The [VFX API reference](skills/intelfy-vfx/references/api.md) covers filters, usage fields, checksums, runtime modules and download types.
+
+```bash
+curl "https://intelfy.co/api/vfx/v1/search?q=glowing%20ice%20punch&limit=3"
+curl "https://intelfy.co/api/vfx/v1/effects/4709"
+```
+
+## Thumbnail API
+
 Free and read-only, with no key or sign-in: `https://intelfy.co/api/public`. Every answer is JSON, and CORS is open, so
 it can be called from a browser.
 
