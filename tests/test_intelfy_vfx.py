@@ -49,6 +49,19 @@ class ClientTest(unittest.TestCase):
                     entry['filename']='unexpected.luau'
                     with self.assertRaisesRegex(ValueError,'Unexpected'):vfx.fetch(i,self.out,['model'])
 
+    def test_individual_model(self):
+        data=b'packaged tracks'
+        entry={'url':'/api/vfx/v1/effects/41/files/model','filename':'Relief41.rbxm','sha256':hashlib.sha256(data).hexdigest()}
+        row={'id':41,'assets':{'flipbook':{},'model':entry},'native3d':{'module':'Relief41','preset':41}}
+        with patch.object(vfx,'detail',return_value=row),patch.object(vfx,'request',return_value=data):
+            _,files=vfx.fetch(41,self.out,['model'])
+            self.assertEqual(files['model'].read_bytes(),data)
+            entry['filename']='Relief42.rbxm'
+            with self.assertRaisesRegex(ValueError,'filename'):vfx.fetch(41,self.out,['model'])
+            entry['filename']='Relief41.rbxm'
+            row['native3d']['preset']=42
+            with self.assertRaisesRegex(ValueError,'binding'):vfx.fetch(41,self.out,['model'])
+
     def test_wrong_id(self):
         with self.assertRaises(ValueError):vfx.install(4709,self.out,self.out,'4709')
 

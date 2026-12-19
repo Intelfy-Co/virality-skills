@@ -45,6 +45,12 @@ Insert the verified .rbxm once in ReplicatedStorage with Studio or map it in the
     local blast = require(storage:WaitForChild("WildlightFX"))
     blast.play("V0001", impactPosition)
 
+For an individual module such as `Relief41`, fetch `--asset model preview3d` for that ID. The module includes the motion data for just that effect. Preload once, then play at the cast origin. The preview character is omitted in game.
+
+    local ice = require(storage:WaitForChild("Relief41"))
+    ice.preload(41)
+    ice.play(41, origin, {lite = true})
+
 Use the numeric ReliefFX ID with a game Attachment for a following attack or an origin for a stationary effect. Use the WildlightFX string preset with the world position. Verify the correct model loads and test placement, timing, cleanup and performance. The flipbook installer below only applies to sheets.
 
 ## Flipbooks

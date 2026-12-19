@@ -89,8 +89,14 @@ def fetch(i,out,kinds):
         name=entry['filename']
         if entry['url']!=url or not re.fullmatch(r'[a-zA-Z0-9_-]+\.(?:png|mp4|blend|luau|rbxmx|rbxm|jpg)',name):
             raise ValueError('Unexpected file description')
-        if kind=='model' and name not in ('ReliefFX.rbxm','WildlightFX.rbxm'):
-            raise ValueError('Unexpected model filename')
+        if kind=='model':
+            valid = ('WildlightFX.rbxm',) if native_only else ('ReliefFX.rbxm',f'Relief{i}.rbxm')
+            if name not in valid:
+                raise ValueError('Unexpected model filename')
+            if name==f'Relief{i}.rbxm':
+                binding=row.get('native3d',{})
+                if binding.get('module')!=f'Relief{i}' or binding.get('preset')!=i:
+                    raise ValueError('Unexpected per-effect model binding')
         path=out/(kind if kind in ('clean','clean3d') else '')/name
         selected.append((kind,path,entry))
     files={}

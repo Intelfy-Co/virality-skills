@@ -1,6 +1,6 @@
 # Read-only API
 
-Use https://intelfy.co/api/vfx/v1 without a login or key. Each public IP has 10 requests per rolling 60 seconds across all routes, including file downloads. Read X-RateLimit-Remaining and on HTTP 429 wait for Retry-After in seconds. A search, detail and three downloads use five requests. The client rejects redirects and checks file digests. IDs 1–5000 include flipbooks. IDs 7051–8150 are native 3D. Use --format native3d, remake or flipbook to filter searches.
+Use https://intelfy.co/api/vfx/v1 without a login or key. Each public IP has 10 requests per rolling 60 seconds across all routes, including file downloads. Read X-RateLimit-Remaining and on HTTP 429 wait for Retry-After in seconds. A search, detail and three downloads use five requests. The client rejects redirects and checks file digests. IDs 1–5000 include both a flipbook and a native 3D model. Check native3d.module for the shared ReliefFX module or an individual Relief<ID> module. Individual modules carry their own baked animation. IDs 7051–8150 are native 3D. Use --format native3d, remake or flipbook to filter searches.
 
 - GET /search?q=glowing%20ice%20punch&limit=5 returns total, offset and results containing the ID, name, gameplay usage and detail URL. Use similar=4709 instead of q to request neighbors. Use limit 1–50 and offset to paginate. The search handles IDs, synonyms and semantic matches.
 - GET /facets lists families, packs, colors and effect count.
