@@ -84,7 +84,7 @@ class ClientTest(unittest.TestCase):
                 self.assertEqual(req.get_header("User-agent"), "Intelfy-VFX/" + version)
                 self.assertEqual(req.get_header("X-intelfy-vfx-category"), expected)
                 self.assertNotIn("Authorization", req.headers)
-                self.assertEqual(req.full_url.split("?")[0], "https://intelfy.co/api/vfx/v1/search")
+                self.assertEqual(req.full_url.split("?")[0], "https://naagstudio.com/api/vfx/v1/search")
                 self.assertEqual(urllib.parse.parse_qs(urllib.parse.urlsplit(req.full_url).query),
                                  {"q":[query], "limit":["5"], "offset":["3"]})
 

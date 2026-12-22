@@ -62,7 +62,7 @@ class StyleTests(unittest.TestCase):
             self.assertNotIn("<script>", (folder / "index.html").read_text())
             argv = ["packs.py", "--choices", str(folder / "choices.json"), "--pick", "2",
                     "--out", str(folder / "pack")]
-            index = dict(universeId=42, game="Game 42", disclaimer="Intelfy",
+            index = dict(universeId=42, game="Game 42", disclaimer="NAAG Studio",
                          packs=[entry(42, version=2), selected])
             with patch.object(sys, "argv", argv), redirect_stdout(io.StringIO()):
                 with patch.object(packs, "request", side_effect=[json.dumps(index), b"zip"]) as get, \

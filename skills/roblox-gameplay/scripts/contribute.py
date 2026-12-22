@@ -84,7 +84,7 @@ def prepare(path, game):
             raw = row.get("event")
             kind = LEGACY.get(raw, raw)
             if not last <= t <= 86400 or kind not in KINDS:
-                raise ValueError("Use ordered, timestamped Intelfy CSV events.")
+                raise ValueError("Use ordered, timestamped NAAG Studio CSV events.")
             last = t
             current = row.get("segment")
             if (
@@ -143,7 +143,7 @@ def prepare(path, game):
 
 
 def send(data):
-    connection = HTTPSConnection("intelfy.co", timeout=30)
+    connection = HTTPSConnection("naagstudio.com", timeout=30)
     try:
         connection.request(
             "POST",
@@ -151,14 +151,14 @@ def send(data):
             data,
             {
                 "Content-Type": "application/json",
-                "X-Intelfy-Consent": "curve-v1",
+                "X-NAAG-Consent": "curve-v1",
             },
         )
         response = connection.getresponse()
         if response.status != 202 or json.loads(response.read(1024)) != {
             "accepted": True
         }:
-            raise ValueError("Intelfy did not confirm receipt.")
+            raise ValueError("NAAG Studio did not confirm receipt.")
     finally:
         connection.close()
 
@@ -177,7 +177,7 @@ def main():
         data = prepare(args.csv, args.game)
         if args.consent:
             send(data)
-            print("Intelfy accepted the curve and source game.")
+            print("NAAG Studio accepted the curve and source game.")
         else:
             print(data.decode())
     except (OSError, HTTPException, ValueError, csv.Error) as exc:

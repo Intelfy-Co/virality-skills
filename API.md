@@ -1,17 +1,17 @@
-# Intelfy public API
+# NAAG Studio public API
 
 ## VFX library
 
-The [VFX client](skills/intelfy-vfx/SKILL.md) uses `https://intelfy.co/api/vfx/v1`. No sign-in or key is required. Searches, metadata and downloads share **10 requests per IP per rolling minute**. Respect `Retry-After` on HTTP 429. The [VFX API reference](skills/intelfy-vfx/references/api.md) covers filters, usage fields, checksums, runtime modules and download types.
+The [VFX client](skills/intelfy-vfx/SKILL.md) uses `https://naagstudio.com/api/vfx/v1`. No sign-in or key is required. Searches, metadata and downloads share **10 requests per IP per rolling minute**. Respect `Retry-After` on HTTP 429. The [VFX API reference](skills/intelfy-vfx/references/api.md) covers filters, usage fields, checksums, runtime modules and download types.
 
 ```bash
-curl "https://intelfy.co/api/vfx/v1/search?q=glowing%20ice%20punch&limit=3"
-curl "https://intelfy.co/api/vfx/v1/effects/4709"
+curl "https://naagstudio.com/api/vfx/v1/search?q=glowing%20ice%20punch&limit=3"
+curl "https://naagstudio.com/api/vfx/v1/effects/4709"
 ```
 
 ## Thumbnail API
 
-Free and read-only, with no key or sign-in: `https://intelfy.co/api/public`. Every answer is JSON, and CORS is open, so
+Free and read-only, with no key or sign-in: `https://naagstudio.com/api/public`. Every answer is JSON, and CORS is open, so
 it can be called from a browser.
 
 ## Limits
@@ -27,7 +27,7 @@ Says what the library holds:
 
 ```json
 {
-  "name": "Intelfy public API",
+  "name": "NAAG Studio public API",
   "free": true,
   "signIn": false,
   "docs": "https://github.com/Intelfy-Co/virality-skills/blob/main/API.md",
@@ -55,7 +55,7 @@ Thumbnails or icons of top Roblox games, most players first.
 | `offset` | `0` | For paging, up to 5,000. `next` in the answer has the next page's URL |
 
 ```bash
-curl "https://intelfy.co/api/public/roblox/thumbnails?q=ragdoll&limit=1"
+curl "https://naagstudio.com/api/public/roblox/thumbnails?q=ragdoll&limit=1"
 ```
 
 ```json
@@ -63,7 +63,7 @@ curl "https://intelfy.co/api/public/roblox/thumbnails?q=ragdoll&limit=1"
   "query": { "q": "ragdoll", "genre": "", "kind": "thumbnail", "first": true, "live": true, "per": 1,
              "sort": "peak", "order": "desc", "limit": 1, "offset": 0 },
   "total": 81,
-  "next": "https://intelfy.co/api/public/roblox/thumbnails?q=ragdoll&kind=thumbnail&first=1&live=1&per=1&sort=peak&order=desc&limit=1&offset=1",
+  "next": "https://naagstudio.com/api/public/roblox/thumbnails?q=ragdoll&kind=thumbnail&first=1&live=1&per=1&sort=peak&order=desc&limit=1&offset=1",
   "images": [
     {
       "url": "https://tr.rbxcdn.com/180DAY-bf5a4f4843329351a933dea1dec1031f/768/432/Image/Webp/noFilter",

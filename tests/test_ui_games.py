@@ -47,7 +47,7 @@ class GameTests(unittest.TestCase):
         html = Path(result["gallery"]).read_text()
         svg = Path(result["image"]).read_text()
         ElementTree.fromstring(svg)
-        self.assertIn('href="https://intelfy.co/ui-library"', html)
+        self.assertIn('href="https://naagstudio.com/ui-library"', html)
         self.assertEqual(html.count("<article>"), 3)
         for c in result["choices"]:
             self.assertIsNone(c["image"])

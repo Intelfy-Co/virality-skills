@@ -1,12 +1,12 @@
 {
   "name": "virality-skills",
-  "owner": { "name": "Intelfy", "url": "https://intelfy.co" },
-  "description": "Analyze Roblox gameplay, tune progression, create thumbnails, remix UI packs and integrate Intelfy visual effects into Roblox games.",
+  "owner": { "name": "NAAG Studio", "url": "https://naagstudio.com" },
+  "description": "Analyze Roblox gameplay, tune progression, create thumbnails, remix UI packs and integrate NAAG Studio visual effects into Roblox games.",
   "plugins": [
     {
       "name": "virality-skills",
       "source": "./",
-      "description": "Analyze Roblox gameplay, tune progression, create thumbnails, remix UI packs and integrate Intelfy visual effects into Roblox games."
+      "description": "Analyze Roblox gameplay, tune progression, create thumbnails, remix UI packs and integrate NAAG Studio visual effects into Roblox games."
     }
   ]
 }

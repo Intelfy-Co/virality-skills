@@ -1,4 +1,4 @@
-"""Validate approved model output and write a single local Intelfy-compatible CSV."""
+"""Validate approved model output and write a single local NAAG Studio-compatible CSV."""
 
 import argparse
 import csv

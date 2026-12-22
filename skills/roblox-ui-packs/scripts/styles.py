@@ -119,16 +119,16 @@ def gallery(entries, out, *, bundled=False):
         (stage / "choices.json").write_text(json.dumps(choices, ensure_ascii=False, indent=2), encoding="utf-8")
         (stage / "index.html").write_text("""<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Choose a UI style · Intelfy</title><style>
+<title>Choose a UI style · NAAG Studio</title><style>
 *{box-sizing:border-box}body{background:#faf7f2;color:#191918;margin:5vw auto;padding:0 4vw;max-width:1500px;font:16px/1.45 system-ui}
 header{font-weight:750;color:#b34306}h1{font-size:clamp(30px,4vw,54px);line-height:1.08;letter-spacing:-.05em;margin:12px 0}
 p,footer{color:#635f59;margin:0}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:24px;margin:32px 0}
 article{background:white;border:1px solid #e7e2db;border-radius:18px;padding:14px 14px 22px}
 img{width:100%;height:clamp(230px,23vw,360px);object-fit:contain;background:#f2f1ef;display:block;border-radius:9px;cursor:zoom-in}
 h2{font-size:20px;margin:18px 0 5px;letter-spacing:-.03em}b{background:#222;color:white;border-radius:50%;display:inline-block;text-align:center;width:30px;margin-right:5px}
-footer{font-size:14px}</style><header>Intelfy / Roblox UI</header><h1>Choose a style</h1>
+footer{font-size:14px}</style><header>NAAG Studio / Roblox UI</header><h1>Choose a style</h1>
 <p>Open any preview for a closer look. Reply in chat with the number you like.</p><main>"""
-            + "".join(cards) + f"""</main><p><a href="{CATALOG}">Browse the full UI catalog</a></p><footer>Original artwork by Intelfy, inspired by the listed games.
+            + "".join(cards) + f"""</main><p><a href="{CATALOG}">Browse the full UI catalog</a></p><footer>Original artwork by NAAG Studio, inspired by the listed games.
 Independent designs with no sponsorship or endorsement by the games or their creators.</footer></html>""", encoding="utf-8")
         stage.rename(out)
     return choices

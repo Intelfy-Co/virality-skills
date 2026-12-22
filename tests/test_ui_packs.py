@@ -22,7 +22,7 @@ class UiPackTests(unittest.TestCase):
             response.read.return_value = b'{"games":[{"name":"Egg","universeId":11}]}'
             self.assertEqual(packs.resolve("egg"), (11, "Egg"))
             req = opener.return_value.open.call_args.args[0]
-            self.assertEqual(req.full_url, "https://intelfy.co/ui-packs/games.json")
+            self.assertEqual(req.full_url, "https://naagstudio.com/ui-packs/games.json")
             self.assertFalse(req.has_header("Authorization"))
             self.assertFalse(req.has_header("Cookie"))
 

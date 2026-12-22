@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Find what the most-played Roblox games in a niche put on their thumbnails or icons.
 
-Searches the free Intelfy API (https://intelfy.co/api/public, no key needed), downloads the images as PNG from
+Searches the free NAAG Studio API (https://naagstudio.com/api/public, no key needed), downloads the images as PNG from
 Roblox's CDN, and writes a contact sheet plus a table of the games behind them.
 
   python3 find_references.py --q "ragdoll" --q "physics" --out refs/niche
@@ -26,7 +26,7 @@ import urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sheet  # noqa: E402
 
-API = os.environ.get("INTELFY_API", "https://intelfy.co/api/public").rstrip("/")
+API = os.environ.get("INTELFY_API", "https://naagstudio.com/api/public").rstrip("/")
 UA = {"user-agent": "virality-skills/roblox-thumbnails (+https://github.com/Intelfy-Co/virality-skills)"}
 
 

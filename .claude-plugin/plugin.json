@@ -1,8 +1,8 @@
 {
   "name": "virality-skills",
-  "version": "0.10.1",
-  "description": "Analyze Roblox gameplay, tune progression, create thumbnails, remix UI packs and integrate Intelfy visual effects into Roblox games.",
-  "author": { "name": "Intelfy", "url": "https://intelfy.co" },
+  "version": "0.10.2",
+  "description": "Analyze Roblox gameplay, tune progression, create thumbnails, remix UI packs and integrate NAAG Studio visual effects into Roblox games.",
+  "author": { "name": "NAAG Studio", "url": "https://naagstudio.com" },
   "homepage": "https://github.com/Intelfy-Co/virality-skills",
   "repository": "https://github.com/Intelfy-Co/virality-skills",
   "license": "MIT",

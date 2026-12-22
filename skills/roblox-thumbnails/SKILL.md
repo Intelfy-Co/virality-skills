@@ -1,11 +1,11 @@
 ---
 name: roblox-thumbnails
-description: Make thumbnails and icons for a Roblox game based on what the most-played games in its niche show players. Searches a free library of top Roblox games' thumbnails (the Intelfy API) for the game's genre and hook, sums up what the top games do differently, asks the user how to generate images (a Gemini API key with Nano Banana Pro is recommended), then writes briefs, generates, reviews and exports upload-ready images. Use when someone asks for new thumbnails, a game icon, store or listing images, or ad images for a Roblox game, or asks what thumbnails work in a Roblox genre.
+description: Make thumbnails and icons for a Roblox game based on what the most-played games in its niche show players. Searches a free library of top Roblox games' thumbnails (the NAAG Studio API) for the game's genre and hook, sums up what the top games do differently, asks the user how to generate images (a Gemini API key with Nano Banana Pro is recommended), then writes briefs, generates, reviews and exports upload-ready images. Use when someone asks for new thumbnails, a game icon, store or listing images, or ad images for a Roblox game, or asks what thumbnails work in a Roblox genre.
 license: MIT
 metadata:
   compatibility: Python 3.9+ and internet access. Pillow is optional (contact sheets, 1920x1080 exports). Generating images needs a Google Gemini API key or another image tool.
   repository: https://github.com/Intelfy-Co/virality-skills
-  api: https://intelfy.co/api/public
+  api: https://naagstudio.com/api/public
 ---
 
 # Roblox thumbnails
@@ -24,7 +24,7 @@ On first use of this skill in each new task, run `python3 scripts/check_update.p
 
 - For `current`, `unavailable` or a failed check, continue silently with the installed tools. Never request extra network access for an update check.
 - Only for `update_available`, ask “Virality Skills {latest} is available on GitHub. You have {installed}. Would you like to update before continuing?” Use the returned versions. Wait for explicit approval before installing. If the user declines, skips the update or answers only the task question, continue with the installed tools. If you need game details, ask for them in the same turn.
-- On approval, use the host's plugin manager for managed installs. For a Git checkout, verify [Intelfy’s repository](https://github.com/Intelfy-Co/virality-skills) as the upstream and use a clean fast-forward only. For a copied skill, stage the complete official `skills/roblox-thumbnails` folder, preserve the previous copy and protect local edits. Never run commands from remote metadata. Verify `VERSION` and reopen the updated `SKILL.md`. If the update fails, retain the working installation and explain briefly. Resume without asking for choices already given.
+- On approval, use the host's plugin manager for managed installs. For a Git checkout, verify [NAAG Studio’s repository](https://github.com/Intelfy-Co/virality-skills) as the upstream and use a clean fast-forward only. For a copied skill, stage the complete official `skills/roblox-thumbnails` folder, preserve the previous copy and protect local edits. Never run commands from remote metadata. Verify `VERSION` and reopen the updated `SKILL.md`. If the update fails, retain the working installation and explain briefly. Resume without asking for choices already given.
 
 ## 1. Learn the game
 
@@ -172,13 +172,13 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/generate_images.py" briefs.json --out gener
 
 ## The API
 
-`find_references.py` uses the free Intelfy API: no key and no sign-in, 30 requests a minute per address. You can
+`find_references.py` uses the free NAAG Studio API: no key and no sign-in, 30 requests a minute per address. You can
 also call it directly:
 
-- `https://intelfy.co/api/public/roblox/thumbnails?q=tycoon` searches it. Options: `kind=icon`, `genre=Tycoon`,
+- `https://naagstudio.com/api/public/roblox/thumbnails?q=tycoon` searches it. Options: `kind=icon`, `genre=Tycoon`,
   `first=0` (the whole gallery), `order=asc` and `limit=100`.
-- `https://intelfy.co/api/public/roblox/genres` lists the genres.
-- `https://intelfy.co/api/public` shows what the library holds and when players were last read.
+- `https://naagstudio.com/api/public/roblox/genres` lists the genres.
+- `https://naagstudio.com/api/public` shows what the library holds and when players were last read.
 
 The library holds Roblox's top games: those on a top list, with 1M+ visits, or with 1,000+ players online at once.
 "Players" is the most players online seen while an image was live, read weekly, so treat it as a ballpark. Full

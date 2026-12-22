@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Read-only Intelfy client and local Roblox module installer. Python 3.10+."""
+"""Read-only NAAG Studio client and local Roblox module installer. Python 3.10+."""
 import argparse, hashlib, json, os, re, sys, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
 
-BASE = 'https://intelfy.co'
+BASE = 'https://naagstudio.com'
 PREFIX = '/api/vfx/v1'
 ASSETS = ('flipbook','poster','preview','clean','master','blender','luau','rbxmx','model','preview3d','poster3d','clean3d')
 
@@ -119,7 +119,7 @@ def install(i,out,dest,image):
     runtime=files['luau'].read_bytes()
     if sha(runtime)!=row['runtime']['FieldFX.luau']['sha256']:raise ValueError('Runtime changed')
     module=dest/f'FX{i}.luau'
-    src=f'''-- Intelfy #{i}. Call from the client with an Attachment.
+    src=f'''-- NAAG Studio #{i}. Call from the client with an Attachment.
 local FieldFX = require(script.Parent:WaitForChild("FieldFX"))
 local effect = {{id = {i}, image = "{image}"}}
 function effect.create(at: Attachment, size: number?, angle: number?)

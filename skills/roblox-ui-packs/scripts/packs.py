@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Look up games in Intelfy and fetch a checked, data-only remix pack."""
+"""Look up games in NAAG Studio and fetch a checked, data-only remix pack."""
 import argparse
 import hashlib
 import io
@@ -15,11 +15,11 @@ import urllib.parse
 import urllib.request
 import zipfile
 
-BASE = "https://intelfy.co/ui-packs"
-CATALOG = "https://intelfy.co/ui-library"
+BASE = "https://naagstudio.com/ui-packs"
+CATALOG = "https://naagstudio.com/ui-library"
 SLUG = r"[a-z0-9-]{1,64}"
 BUNDLE = Path(__file__).resolve().parents[1] / "assets/public-packs.zip"
-UNAVAILABLE = ("The Intelfy UI pack library is temporarily unavailable, so no packs can be listed or downloaded "
+UNAVAILABLE = ("The NAAG Studio UI pack library is temporarily unavailable, so no packs can be listed or downloaded "
                "right now. Please check back later.")
 
 

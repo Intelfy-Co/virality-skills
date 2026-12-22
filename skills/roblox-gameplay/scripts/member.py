@@ -1,8 +1,8 @@
-"""Submit an MP4 in 8 MiB chunks with the Intelfy Progression API.
+"""Submit an MP4 in 8 MiB chunks with the NAAG Studio Progression API.
 
 Usage: python3 member.py GAME_URL RECORDING.mp4
 Resume a submitted job: python3 member.py --resume JOB_ID
-Use --token-stdin for a pasted Intelfy token, or use an existing INTELFY_TOKEN.
+Use --token-stdin for a pasted NAAG Studio token, or use an existing NAAG_TOKEN or INTELFY_TOKEN.
 Results appear in My recordings.
 """
 
@@ -19,9 +19,9 @@ from pathlib import Path
 
 ROOT = "/game-progression/api/v1/"
 SIGN_IN = (
-    "Click https://intelfy.co/game-progression/#api and sign in with Continue with Discord. "
+    "Click https://naagstudio.com/game-progression/#api and sign in with Continue with Discord. "
     "Under Personal access token, select Create token, then Copy. "
-    "Paste only the Intelfy token into your private skill chat or use --token-stdin."
+    "Paste only the NAAG Studio token into your private skill chat or use --token-stdin."
 )
 
 
@@ -31,19 +31,19 @@ def read_pat():
         with warnings.catch_warnings():
             warnings.simplefilter("error", getpass.GetPassWarning)
             try:
-                token = getpass.getpass("Intelfy token: ")
+                token = getpass.getpass("NAAG Studio token: ")
             except (getpass.GetPassWarning, EOFError):
-                raise RuntimeError("Use a private input stream for the Intelfy token.") from None
+                raise RuntimeError("Use a private input stream for the NAAG Studio token.") from None
     else:
         token = sys.stdin.readline(128)
     token = token.strip()
     if not re.fullmatch(r"igp_[A-Za-z0-9_-]{43}", token):
-        raise RuntimeError("Expected an Intelfy personal access token. " + SIGN_IN)
+        raise RuntimeError("Expected a NAAG Studio personal access token. " + SIGN_IN)
     return token
 
 
 def request(method, path, body=None, headers=None):
-    connection = HTTPSConnection("intelfy.co", timeout=180)
+    connection = HTTPSConnection("naagstudio.com", timeout=180)
     try:
         connection.request(
             method,
@@ -63,7 +63,7 @@ def request(method, path, body=None, headers=None):
                 403: "Check Discord server membership.",
                 404: "No matching upload or recording.",
                 409: "Upload offset mismatch.",
-                428: "Update your client and review https://intelfy.co/privacy before uploading.",
+                428: "Update your client and review https://naagstudio.com/privacy before uploading.",
                 429: "You can submit two videos per 24 hours across the website and API.",
                 503: "Discord is temporarily unavailable.",
             }
@@ -87,7 +87,7 @@ def main():
     parser.add_argument("--resume", metavar="JOB_ID")
     parser.add_argument(
         "--token-stdin", action="store_true",
-        help="Read an Intelfy PAT from standard input for this command only",
+        help="Read a NAAG Studio PAT from standard input for this command only",
     )
     parser.add_argument(
         "--check-auth", action="store_true",
@@ -96,6 +96,8 @@ def main():
     args = parser.parse_args()
     if args.token_stdin:
         os.environ["INTELFY_TOKEN"] = read_pat()
+    elif os.environ.get("NAAG_TOKEN"):
+        os.environ["INTELFY_TOKEN"] = os.environ["NAAG_TOKEN"]
     if not os.environ.get("INTELFY_TOKEN", "").strip():
         parser.error(SIGN_IN)
     if args.check_auth:
@@ -125,8 +127,8 @@ def upload(args):
         re.IGNORECASE,
     ):
         raise RuntimeError("Use the Roblox game page URL.")
-    print("Intelfy may keep your video and uploaded data indefinitely to train and improve "
-          "our tools. See https://intelfy.co/privacy", flush=True)
+    print("NAAG Studio may keep your video and uploaded data indefinitely to train and improve "
+          "our tools. See https://naagstudio.com/privacy", flush=True)
     with path.open("rb") as media:
         result = request(
             "POST",
@@ -138,7 +140,7 @@ def upload(args):
                     "game": game,
                 }
             ),
-            {"Content-Type": "application/json", "X-Intelfy-Policy": "2026-12-16"},
+            {"Content-Type": "application/json", "X-NAAG-Policy": "2026-12-16"},
         )
         key = result["id"]
         if not re.fullmatch("[0-9a-f]{32}", key):

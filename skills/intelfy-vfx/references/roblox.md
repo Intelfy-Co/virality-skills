@@ -10,7 +10,7 @@ For an authorized new upload, use a Roblox Open Cloud key scoped to asset creati
 
     python3 scripts/upload_image.py 4709 --out "$HOME/.cache/intelfy/4709" --group "$GROUP_ID"
 
-This submits one Image at zero expected price and polls the operation. Repeating with the same directory and creator resumes a saved operation or returns its recorded result. If the server's response was lost, check Creator Dashboard before making another submission. Respect moderation and verify that the experience can load the image. Never place the Roblox key in game scripts or send it to Intelfy.
+This submits one Image at zero expected price and polls the operation. Repeating with the same directory and creator resumes a saved operation or returns its recorded result. If the server's response was lost, check Creator Dashboard before making another submission. Respect moderation and verify that the experience can load the image. Never place the Roblox key in game scripts or send it to NAAG Studio.
 
 ## Playback
 

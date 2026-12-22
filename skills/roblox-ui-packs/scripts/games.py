@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare distinct games using Intelfy's public screens and installed vector assets."""
+"""Compare distinct games using NAAG Studio's public screens and installed vector assets."""
 import argparse
 import base64
 from html import escape
@@ -162,7 +162,7 @@ def gallery(query, out, *, games=(), offset=0, bundled=False):
             note = "Here are some example HUDs to start from. " + note
         html = """<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Choose a game · Intelfy</title><style>
+<title>Choose a game · NAAG Studio</title><style>
 *{box-sizing:border-box}body{background:#f7f5ef;color:#211f25;font:16px/1.5 system-ui;margin:4vw auto;padding:0 4vw;max-width:1500px}
 header{color:#ad4526;font-weight:750}h1{font-size:clamp(30px,4vw,52px);line-height:1.1;letter-spacing:-.04em;margin:12px 0}
 main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(315px,100%),1fr));gap:18px;margin:24px 0}

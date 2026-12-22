@@ -1,11 +1,11 @@
 ---
 name: intelfy-vfx
-description: Search and retrieve the Intelfy VFX library, preview effects, and integrate verified native 3D effects and particle flipbooks into Roblox games with Studio or Rojo. Use for existing effects such as combat hits, atmospheric loops, explosions, and trails. For authoring original renders use a creation workflow instead.
+description: Search and retrieve the NAAG Studio VFX library, preview effects, and integrate verified native 3D effects and particle flipbooks into Roblox games with Studio or Rojo. Use for existing effects such as combat hits, atmospheric loops, explosions, and trails. For authoring original renders use a creation workflow instead.
 ---
 
-# Intelfy VFX
+# NAAG Studio VFX
 
-Resolve script paths relative to this skill directory. Use Python 3.10+ with its standard library. The [read-only API](https://intelfy.co/vfx/agents) is open without a key or login. Share a rolling budget of 10 requests per minute per IP across searches, metadata and files. On HTTP 429 wait for Retry-After, then resume with the same cache. Keep previews and cache files outside the game.
+Resolve script paths relative to this skill directory. Use Python 3.10+ with its standard library. The [read-only API](https://naagstudio.com/vfx/agents) is open without a key or login. Share a rolling budget of 10 requests per minute per IP across searches, metadata and files. On HTTP 429 wait for Retry-After, then resume with the same cache. Keep previews and cache files outside the game.
 
 ## Check for tool updates
 

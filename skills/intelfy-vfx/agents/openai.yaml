@@ -1,4 +1,4 @@
 interface:
-  display_name: "Intelfy VFX"
-  short_description: "Search Intelfy effects and wire them into Roblox"
+  display_name: "NAAG Studio VFX"
+  short_description: "Search NAAG Studio effects and wire them into Roblox"
   default_prompt: "Use $intelfy-vfx to find a matching effect and integrate it into my Roblox game."

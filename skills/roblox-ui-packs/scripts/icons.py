@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Show the selected game's two Intelfy icon styles without network access."""
+"""Show the selected game's two NAAG Studio icon styles without network access."""
 import argparse
 import base64
 from html import escape
@@ -96,7 +96,7 @@ def gallery(game, out):
     (out / "comparison.svg").write_text(svg, encoding="utf-8")
     (out / "choices.json").write_text(json.dumps(choices, ensure_ascii=False, indent=2), encoding="utf-8")
     html = ('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
-            '<title>Intelfy · Choose an icon style</title><style>body{font:16px/1.5 system-ui;'
+            '<title>NAAG Studio · Choose an icon style</title><style>body{font:16px/1.5 system-ui;'
             'max-width:960px;margin:4vh auto;padding:0 1rem;color:#25232a}svg{width:100%;height:auto}'
             'footer{font-size:13px;color:#686674;margin-top:2rem}</style>' + svg +
             '<p>Reply with <b>1</b> for Simple or <b>2</b> for Refined.</p>'

@@ -4,7 +4,7 @@
 
 Use only the local video path the user supplies. Check for a video or vision model running on this device. Confirm it processes inputs on-device. A locally installed client for a remote service does not qualify. Keep the video, audio, frames and model inputs on the device. Do not attach frames to a hosted chat or send them to any external service.
 
-If a compatible model is available, use it with the extraction procedure below. If none is available, explain what is missing and offer help setting one up or ask whether the user wants to switch to Intelfy. Wait for their choice. Never treat local analysis as permission to upload footage. Keep the results local unless the user explicitly requests an upload.
+If a compatible model is available, use it with the extraction procedure below. If none is available, explain what is missing and offer help setting one up or ask whether the user wants to switch to NAAG Studio. Wait for their choice. Never treat local analysis as permission to upload footage. Keep the results local unless the user explicitly requests an upload.
 
 ## Hosted model only on explicit request
 

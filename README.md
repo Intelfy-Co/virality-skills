@@ -1,14 +1,14 @@
 # Virality skills
 
-Agent skills for analyzing Roblox gameplay, creating thumbnails, remixing game UI and adding visual effects with [Intelfy](https://intelfy.co). They work
+Agent skills for analyzing Roblox gameplay, creating thumbnails, remixing game UI and adding visual effects with [NAAG Studio](https://naagstudio.com). They work
 in Claude Code and in any agent that reads Agent Skills (a folder with a `SKILL.md`).
 
 | skill | what it does |
 |---|---|
 | [`roblox-thumbnails`](skills/roblox-thumbnails/SKILL.md) | Makes thumbnails and icons for a Roblox game. It searches the thumbnails of the most-played games in the game's niche, sums up what they do differently from the less-played ones, asks how you want the images made (a Gemini API key with Nano Banana Pro is recommended), then writes the briefs, generates the images, rejects the bad ones and exports upload-ready files. |
-| [`roblox-ui-packs`](skills/roblox-ui-packs/SKILL.md) | Shows game UI previews, lets you pick a game and icon style, then builds editable layers in Figma. [Browse the public catalog](https://intelfy.co/ui-library). |
+| [`roblox-ui-packs`](skills/roblox-ui-packs/SKILL.md) | Shows game UI previews, lets you pick a game and icon style, then builds editable layers in Figma. [Browse the public catalog](https://naagstudio.com/ui-library). |
 | [`roblox-gameplay`](skills/roblox-gameplay/SKILL.md) | Extract a progression CSV from an MP4, tune a Roblox project and optionally playtest it in Studio or rbx-headless. |
-| [`intelfy-vfx`](skills/intelfy-vfx/SKILL.md) | Search [6,100 effects](https://intelfy.co/vfx/), preview motion, verify downloads and integrate a native model or flipbook into Roblox Studio or a Rojo project. |
+| [`intelfy-vfx`](skills/intelfy-vfx/SKILL.md) | Search [6,100 effects](https://naagstudio.com/vfx/), preview motion, verify downloads and integrate a native model or flipbook into Roblox Studio or a Rojo project. |
 
 ## Install
 
@@ -49,7 +49,7 @@ python3 scripts/vfx.py search "glowing ice punch" --limit 3
 python3 scripts/vfx.py fetch 4709 --asset flipbook clean luau --out "$HOME/.cache/intelfy/4709"
 ```
 
-The [VFX API](skills/intelfy-vfx/references/api.md) requires no account or API key. Each IP has 10 requests per rolling minute across all endpoints. Searches send the effect description and filters to Intelfy. Use generic descriptions and leave private project details out. Requests identify the skill version. To omit optional category reporting set `INTELFY_VFX_SEARCH_CONTEXT=0`.
+The [VFX API](skills/intelfy-vfx/references/api.md) requires no account or API key. Each IP has 10 requests per rolling minute across all endpoints. Searches send the effect description and filters to NAAG Studio. Use generic descriptions and leave private project details out. Requests identify the skill version. To omit optional category reporting set `INTELFY_VFX_SEARCH_CONTEXT=0`.
 
 For native 3D, search with `--format native3d` and fetch `--asset model`. Insert the verified model in ReplicatedStorage and use the returned preset. For flipbooks, use the verified PNG with an existing Roblox Image ID or import it under the experience owner. Follow the [Studio and Rojo instructions](skills/intelfy-vfx/references/roblox.md) to install the Luau modules and trigger the effect. Downloading an effect never publishes a Roblox asset.
 
@@ -62,34 +62,34 @@ Use **`/roblox-gameplay`** with a personal installation. Claude Code adds the pl
 - `/roblox-gameplay Analyze my MP4 and export the progression CSV.`
 - `/roblox-gameplay Fit my project to this CSV and test three strategies in Roblox Studio.`
 
-Record yourself playing a game whose progression you want to follow. The skill uses the timing of purchases, upgrades, and unlocks in that recording to tune the pacing of your own game. Choose whether to **use the Intelfy API (recommended)** or **analyze locally** with a model on your computer. The skill only looks up saved recordings or curves when you explicitly request them and have access.
+Record yourself playing a game whose progression you want to follow. The skill uses the timing of purchases, upgrades, and unlocks in that recording to tune the pacing of your own game. Choose whether to **use the NAAG Studio API (recommended)** or **analyze locally** with a model on your computer. The skill only looks up saved recordings or curves when you explicitly request them and have access.
 
-For the API, [join NAAG Studio Developers](https://discord.gg/dSPnVfYxam) and [sign in with Discord](https://intelfy.co/game-progression/). Choose either upload path.
+For the API, [join NAAG Studio Developers](https://discord.gg/dSPnVfYxam) and [sign in with Discord](https://naagstudio.com/game-progression/). Choose either upload path.
 
-- **In chat**, attach the MP4 or provide its path and the Roblox game link. When prompted, open [API access](https://intelfy.co/game-progression/#api), click **Create token** → **Copy**, and paste the Intelfy token into your private skill chat. Anyone with that token can submit videos and read your results until it expires or you revoke it.
-- **On the website**, [upload the MP4](https://intelfy.co/game-progression/#upload) with its Roblox game link and share the resulting CSV with the skill. No token is required in chat.
+- **In chat**, attach the MP4 or provide its path and the Roblox game link. When prompted, open [API access](https://naagstudio.com/game-progression/#api), click **Create token** → **Copy**, and paste the NAAG Studio token into your private skill chat. Anyone with that token can submit videos and read your results until it expires or you revoke it.
+- **On the website**, [upload the MP4](https://naagstudio.com/game-progression/#upload) with its Roblox game link and share the resulting CSV with the skill. No token is required in chat.
 
 Each Discord member can submit two videos in any 24 hours across the website and API. Videos count when queued, even if analysis fails.
 
-Intelfy may keep your full video and any uploaded data indefinitely to train and improve our tools. We send sampled frames to a third-party AI service for analysis. Read the [Privacy Policy](https://intelfy.co/privacy) before uploading. Choose local analysis to keep your recording on your device. Member results are in [My recordings](https://intelfy.co/game-progression/#mine).
+NAAG Studio may keep your full video and any uploaded data indefinitely to train and improve our tools. We send sampled frames to a third-party AI service for analysis. Read the [Privacy Policy](https://naagstudio.com/privacy) before uploading. Choose local analysis to keep your recording on your device. Member results are in [My recordings](https://naagstudio.com/game-progression/#mine).
 
 You can also use a local CSV or approve your own video model and budget. The skill asks before switching providers or running simulations. It uses Studio by default for approved playtests, or rbx-headless on request.
 
 ## Remix a game UI
 
-**Temporarily unavailable.** The Intelfy UI pack library is offline for now, and the skill no longer includes a copy of the packs. Its scripts print a short notice instead of results.
+**Temporarily unavailable.** The NAAG Studio UI pack library is offline for now, and the skill no longer includes a copy of the packs. Its scripts print a short notice instead of results.
 
-Try asking “Make an equipment shop for my Roblox game.” The agent shows UI assets from up to three relevant games. Pick a number or [browse the full UI catalog](https://intelfy.co/ui-library) and paste a game link. You’ll see that game’s **Simple** and **Refined** icons side by side. Pick a style and the agent builds the screen with those icons in Figma. If you already know the game and style, include both in your request.
+Try asking “Make an equipment shop for my Roblox game.” The agent shows UI assets from up to three relevant games. Pick a number or [browse the full UI catalog](https://naagstudio.com/ui-library) and paste a game link. You’ll see that game’s **Simple** and **Refined** icons side by side. Pick a style and the agent builds the screen with those icons in Figma. If you already know the game and style, include both in your request.
 
 For best results, [connect Figma](https://developers.figma.com/docs/figma-mcp-server/remote-server-installation/) so the agent can build editable layers and check the rendered screen. The skill asks before switching to a local draft if Figma editing is unavailable. You can still browse and download packs without connecting.
 
-The artwork in these packs is our own, created by Intelfy and inspired by the games listed. These are independent designs. The games and their creators do not sponsor or endorse these packs.
+The artwork in these packs is our own, created by NAAG Studio and inspired by the games listed. These are independent designs. The games and their creators do not sponsor or endorse these packs.
 
-[Browse the UI packs](https://intelfy.co/ui-packs/) or use the public [game index](https://intelfy.co/ui-packs/games.json). No account or key is required.
+[Browse the UI packs](https://naagstudio.com/ui-packs/) or use the public [game index](https://naagstudio.com/ui-packs/games.json). No account or key is required.
 Run `python3 scripts/packs.py --list` from the skill directory to list available games.
 To try the picker, run `python3 scripts/games.py "shop" --out ./games` and open `games/index.html`. For the second game run `python3 scripts/icons.py --games ./games/games.json --pick 2 --out ./icons`. If you already have a game in mind, start with `python3 scripts/icons.py "Build a Bakery" --out ./icons`. Open `icons/index.html`, then run `python3 scripts/packs.py --choices ./icons/choices.json --pick 2 --out ./selected` for Refined or use `--pick 1` for Simple. The [skill guide](skills/roblox-ui-packs/SKILL.md) shows how to add the selected cart to a purchase panel.
 
-Online gallery requests include the skill version and, once per search, a standard UI type such as “daily reward” and the result offset when recognized. Intelfy records these requests to improve the library. The skill keeps the actual brief and custom search text local. Set `INTELFY_UI_SEARCH_CONTEXT=0` to omit search categories.
+Online gallery requests include the skill version and, once per search, a standard UI type such as “daily reward” and the result offset when recognized. NAAG Studio records these requests to improve the library. The skill keeps the actual brief and custom search text local. Set `INTELFY_UI_SEARCH_CONTEXT=0` to omit search categories.
 
 **Restricted terminal?** The scripts need the live library and print the unavailable notice when it can't be reached. Editing in Figma requires a Figma connection.
 
@@ -121,7 +121,7 @@ holds about 7,900 games and 40,000 images, and each game's players are read ever
 sign-in:
 
 ```bash
-curl "https://intelfy.co/api/public/roblox/thumbnails?q=tycoon&limit=5"
+curl "https://naagstudio.com/api/public/roblox/thumbnails?q=tycoon&limit=5"
 ```
 
 It allows 30 requests a minute per address. See [API.md](API.md) for every option and field.

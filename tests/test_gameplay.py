@@ -32,20 +32,20 @@ class GameplayIntakeTest(unittest.TestCase):
     def test_balance_opens_with_two_analysis_choices(self):
         opening = self.prompts[0]
         self.assertEqual(len([s for s in opening.splitlines() if s.startswith("> ") and s[2].isdigit()]), 2)
-        self.assertIn("1. **Use the Intelfy API (recommended)**", opening)
+        self.assertIn("1. **Use the NAAG Studio API (recommended)**", opening)
         self.assertIn("2. **Analyze locally**", opening)
-        self.assertNotRegex(opening.lower(), r"dashboard|saved|library|csv|playtest|studio|token")
+        self.assertNotRegex(opening.replace("NAAG Studio API", "").lower(), r"dashboard|saved|library|csv|playtest|studio|token")
         self.assertIn("Existing references require an explicit request", self.instructions)
         self.assertIn("existing authorized access", self.instructions)
 
     def test_member_choices_precede_token_setup(self):
         choices = self.prompts[1]
         for expected in ("https://discord.gg/", "Continue with Discord", "Here in chat",
-                         "On the website", "https://intelfy.co/game-progression/#upload"):
+                         "On the website", "https://naagstudio.com/game-progression/#upload"):
             self.assertIn(expected, choices)
         self.assertNotIn("token", choices.lower())
         self.assertIn("indefinitely", self.prompts[2])
-        self.assertIn("https://intelfy.co/privacy", self.prompts[2])
+        self.assertIn("https://naagstudio.com/privacy", self.prompts[2])
         self.assertNotIn("?", self.prompts[2])
         self.assertIn("Create token", self.prompts[3])
         self.assertNotIn("May NAAG Studio", self.instructions)
@@ -56,7 +56,7 @@ class GameplayIntakeTest(unittest.TestCase):
             if not file.is_file() or "__pycache__" in file.parts:
                 continue
             self.assertIn(file.suffix, {".py", ".md", ".luau", ".yaml", ""}, file)
-            self.assertNotRegex(file.read_text(), r"(?i)intelfy\.co/(?:api/)?progression\b|/Users/|/var/lib/intelfy")
+            self.assertNotRegex(file.read_text(), r"(?i)(?:naagstudio\.com|intelfy\.co)/(?:api/)?progression\b|/Users/|/var/lib/intelfy")
 
 
 class ProgressionTest(unittest.TestCase):
@@ -127,7 +127,7 @@ class ProgressionTest(unittest.TestCase):
         ):
             main()
         request.assert_not_called()
-        self.assertIn("https://intelfy.co/game-progression/#api", errors.getvalue())
+        self.assertIn("https://naagstudio.com/game-progression/#api", errors.getvalue())
         self.assertIn("Continue with Discord", errors.getvalue())
         self.assertIn("Create token, then Copy", errors.getvalue())
         self.assertIn("private skill chat", errors.getvalue())
@@ -149,7 +149,7 @@ class ProgressionTest(unittest.TestCase):
             redirect_stderr(io.StringIO()) as errors,
         ):
             main()
-        connection.assert_called_once_with("intelfy.co", timeout=180)
+        connection.assert_called_once_with("naagstudio.com", timeout=180)
         connection.return_value.request.assert_called_once_with(
             "GET", "/game-progression/api/v1/me", body=None,
             headers={"Authorization": "Bearer " + token},
@@ -202,7 +202,7 @@ class ProgressionTest(unittest.TestCase):
                 main()
             message = str(err.exception)
             self.assertIn(f"HTTP {status}", message)
-            self.assertEqual("https://intelfy.co/game-progression/#api" in message, status == 401)
+            self.assertEqual("https://naagstudio.com/game-progression/#api" in message, status == 401)
             self.assertNotIn("igp_expired", message)
 
     def test_auth_only_never_submits(self):
