@@ -1,0 +1,4 @@
+interface:
+  display_name: "Roblox Animations"
+  short_description: "Search NAAG Studio animations and add them to Roblox games"
+  default_prompt: "Use $roblox-animations to find animations for my Roblox game and connect them to its scripts."

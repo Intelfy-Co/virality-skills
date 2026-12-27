@@ -1,6 +1,6 @@
 # Virality skills
 
-Agent skills for analyzing Roblox gameplay, creating thumbnails, remixing game UI and adding visual effects with [NAAG Studio](https://naagstudio.com). They work
+Agent skills for analyzing Roblox gameplay, creating thumbnails, remixing game UI and adding animations and visual effects with [NAAG Studio](https://naagstudio.com). They work
 in Claude Code and in any agent that reads Agent Skills (a folder with a `SKILL.md`).
 
 | skill | what it does |
@@ -9,6 +9,7 @@ in Claude Code and in any agent that reads Agent Skills (a folder with a `SKILL.
 | [`roblox-ui-packs`](skills/roblox-ui-packs/SKILL.md) | Shows game UI previews, lets you pick a game and icon style, then builds editable layers in Figma. [Browse the public catalog](https://naagstudio.com/ui-library). |
 | [`roblox-gameplay`](skills/roblox-gameplay/SKILL.md) | Extract a progression CSV from an MP4, tune a Roblox project and optionally playtest it in Studio or rbx-headless. |
 | [`intelfy-vfx`](skills/intelfy-vfx/SKILL.md) | Search [6,100 effects](https://naagstudio.com/vfx/), preview motion, verify downloads and integrate a native model or flipbook into Roblox Studio or a Rojo project. |
+| [`roblox-animations`](skills/roblox-animations/SKILL.md) | Search [846 animations](https://naagstudio.com/animations/) for R15, R6 and 21 animals and creatures, check the motion, then download, upload and connect them in a Roblox game. |
 
 ## Install
 
@@ -19,9 +20,9 @@ in Claude Code and in any agent that reads Agent Skills (a folder with a `SKILL.
 /plugin install virality-skills@virality-skills
 ```
 
-Try `/virality-skills:roblox-gameplay`, `/virality-skills:roblox-thumbnails`, `/virality-skills:intelfy-vfx` or `/virality-skills:roblox-ui-packs`.
+Try `/virality-skills:roblox-gameplay`, `/virality-skills:roblox-thumbnails`, `/virality-skills:intelfy-vfx`, `/virality-skills:roblox-animations` or `/virality-skills:roblox-ui-packs`.
 
-**Updates.** All four skills check the public GitHub version on first use in a new task. They ask before installing a newer version and skip repeat prompts during revisions. An offline or failed check leaves the installed version in use. To check manually, run `python3 scripts/check_update.py` from the skill's folder.
+**Updates.** All five skills check the public GitHub version on first use in a new task. They ask before installing a newer version and skip repeat prompts during revisions. An offline or failed check leaves the installed version in use. To check manually, run `python3 scripts/check_update.py` from the skill's folder.
 
 **Older installs.** The checker first shipped with UI Packs in 0.6.0 and Thumbnails in 0.8.0. If your copy predates its checker, update the plugin once or refresh the entire copied skill folder to enable future checks.
 
@@ -32,6 +33,7 @@ git clone https://github.com/Intelfy-Co/virality-skills.git
 mkdir -p ~/.claude/skills
 cp -R virality-skills/skills/roblox-gameplay ~/.claude/skills/
 cp -R virality-skills/skills/intelfy-vfx ~/.claude/skills/
+cp -R virality-skills/skills/roblox-animations ~/.claude/skills/
 cp -R virality-skills/skills/roblox-thumbnails ~/.claude/skills/
 cp -R virality-skills/skills/roblox-ui-packs ~/.claude/skills/
 ```
@@ -52,6 +54,21 @@ python3 scripts/vfx.py fetch 4709 --asset flipbook clean luau --out "$HOME/.cach
 The [VFX API](skills/intelfy-vfx/references/api.md) requires no account or API key. Each IP has 10 requests per rolling minute across all endpoints. Searches send the effect description and filters to NAAG Studio. Use generic descriptions and leave private project details out. Requests identify the skill version. To omit optional category reporting set `INTELFY_VFX_SEARCH_CONTEXT=0`.
 
 For native 3D, search with `--format native3d` and fetch `--asset model`. Insert the verified model in ReplicatedStorage and use the returned preset. For flipbooks, use the verified PNG with an existing Roblox Image ID or import it under the experience owner. Follow the [Studio and Rojo instructions](skills/intelfy-vfx/references/roblox.md) to install the Luau modules and trigger the effect. Downloading an effect never publishes a Roblox asset.
+
+## Add animations to a Roblox game
+
+Try `/virality-skills:roblox-animations Give my R6 sword a three-hit combo and play a sound on each hit.` For a personal installation use `/roblox-animations` or `$roblox-animations`. The scripts need Python 3.10+ and use the standard library.
+
+From `skills/roblox-animations`, search for a move, look at its preview image and download it.
+
+```bash
+python3 scripts/animations.py search "sword combo" --rig R6 --limit 3
+python3 scripts/animations.py fetch katana_combo --asset preview model --out "$HOME/.cache/naag/animations"
+```
+
+The [animation API](skills/roblox-animations/references/api.md) requires no account or key and allows 30 requests per minute per IP. Searches send the words and filters to NAAG Studio, so describe the move and leave project details out. To omit optional category reporting set `NAAG_ANIMATION_SEARCH_CONTEXT=0`.
+
+The agent can play an animation in Studio before anything is uploaded. Your game needs its own uploaded copy, and the skill asks before uploading one to your account or group. Weapons, tools and other props aren't included. The [Roblox guide](skills/roblox-animations/references/roblox.md) covers attaching your own.
 
 ## Analyze gameplay
 

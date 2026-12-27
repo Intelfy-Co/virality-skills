@@ -1,10 +1,10 @@
 {
   "name": "virality-skills",
-  "version": "0.10.2",
-  "description": "Analyze Roblox gameplay, tune progression, create thumbnails, remix UI packs and integrate NAAG Studio visual effects into Roblox games.",
+  "version": "0.11.0",
+  "description": "Analyze Roblox gameplay, tune progression, create thumbnails, remix UI packs and add NAAG Studio animations and visual effects to Roblox games.",
   "author": { "name": "NAAG Studio", "url": "https://naagstudio.com" },
   "homepage": "https://github.com/Intelfy-Co/virality-skills",
   "repository": "https://github.com/Intelfy-Co/virality-skills",
   "license": "MIT",
-  "keywords": ["roblox", "gameplay", "progression", "vfx", "flipbooks", "roblox-studio", "figma", "ui-packs", "thumbnails", "icons", "game-marketing", "nano-banana", "gemini"]
+  "keywords": ["roblox", "gameplay", "progression", "animations", "vfx", "flipbooks", "roblox-studio", "figma", "ui-packs", "thumbnails", "icons", "game-marketing", "nano-banana", "gemini"]
 }

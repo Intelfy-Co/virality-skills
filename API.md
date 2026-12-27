@@ -9,6 +9,15 @@ curl "https://naagstudio.com/api/vfx/v1/search?q=glowing%20ice%20punch&limit=3"
 curl "https://naagstudio.com/api/vfx/v1/effects/4709"
 ```
 
+## Animation library
+
+The [animation client](skills/roblox-animations/SKILL.md) uses `https://naagstudio.com/api/animations/v1`. No sign-in or key is required. Searches, details and downloads share **30 requests per IP per rolling minute**. Respect `Retry-After` on HTTP 429. The [animation API reference](skills/roblox-animations/references/api.md) covers filters, fields, checksums and file types.
+
+```bash
+curl "https://naagstudio.com/api/animations/v1/search?q=sword%20slash&rig=R6&limit=3"
+curl "https://naagstudio.com/api/animations/v1/animations/katana_combo"
+```
+
 ## Thumbnail API
 
 Free and read-only, with no key or sign-in: `https://naagstudio.com/api/public`. Every answer is JSON, and CORS is open, so
